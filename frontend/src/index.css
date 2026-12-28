@@ -1,0 +1,88 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --app-bg-gradient: #f4f7f5;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --border: #e5e9e6;
+  --sidebar-bg: #eefaf2;
+  --sidebar-active: #1a8d42;
+  --green-primary: #15803d;
+  --green-soft: #e6f6ec;
+  --green-text: #166534;
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  font-family: var(--sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  color: var(--text);
+  background: var(--bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg-gradient:
+    radial-gradient(at 14% 10%, rgba(34, 197, 94, 0.24) 0%, transparent 50%),
+    radial-gradient(at 88% 90%, rgba(16, 185, 129, 0.18) 0%, transparent 55%),
+    linear-gradient(135deg, #04160c 0%, #0a2817 48%, #103b22 100%);
+  --text: #ecfdf5;
+  --text-muted: #9bc4aa;
+  --bg: #071e11;
+  --surface: rgba(11, 39, 23, 0.88);
+  --border: rgba(74, 222, 128, 0.2);
+  --sidebar-bg: #061c10;
+  --sidebar-active: #1d9a48;
+  --green-primary: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.18);
+  --green-text: #86efac;
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.44);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--app-bg-gradient);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--heading);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
