@@ -27,6 +27,7 @@ import {
 } from '../components/Icons'
 import yieldHeaderIcon from '../assets/model-yield-icon.png'
 import yieldBannerBg from '../assets/yield-banner-bg.jpg'
+import { TAMIL_NADU_DISTRICTS } from '../config/districts'
 
 const CROP_PROFILES = {
   Rice: {
@@ -86,15 +87,7 @@ const CROP_PROFILES = {
   },
 }
 
-const DISTRICTS = [
-  'Erode',
-  'Coimbatore',
-  'Thanjavur',
-  'Salem',
-  'Madurai',
-  'Tiruchirappalli',
-  'Tirunelveli',
-]
+const DISTRICTS = TAMIL_NADU_DISTRICTS
 
 const SEASONS = ['Kharif', 'Rabi', 'Summer / Zaid', 'Whole Year']
 const YEARS = ['2026', '2027', '2025', '2024']

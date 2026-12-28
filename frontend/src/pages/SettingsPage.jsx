@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import TopHeader from '../components/TopHeader'
+import CustomSelect from '../components/CustomSelect'
+import { TAMIL_NADU_DISTRICTS } from '../config/districts'
 import {
   AgentIcon,
   BellIcon,
   CheckCircleSolidIcon,
-  ChevronDownIcon,
   LayersIcon,
+  MapPinIcon,
 } from '../components/Icons'
 import settingsHeaderIcon from '../assets/nav-settings-icon.png'
 
@@ -23,7 +25,6 @@ const DEFAULT_SETTINGS = {
   theme: 'light',
 }
 
-const DISTRICTS = ['Erode', 'Coimbatore', 'Salem', 'Thanjavur', 'Madurai', 'Tiruppur']
 const SOIL_TYPES = ['Loamy', 'Clayey', 'Sandy Loam', 'Red Loam', 'Alluvial']
 const LANGUAGES = ['English', 'தமிழ் (Tamil)']
 
@@ -43,23 +44,18 @@ function loadSavedSettings() {
   }
 }
 
-function SelectField({ label, value, onChange, options }) {
+function SelectField({ label, value, onChange, options, icon }) {
   return (
-    <label className="yield-field">
+    <div className="yield-field">
       <span className="yield-field__label">{label}</span>
-      <div className="yield-input-wrap">
-        <select className="yield-select" value={value} onChange={onChange}>
-          {options.map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
-        <span className="yield-select__chevron">
-          <ChevronDownIcon size={14} />
-        </span>
-      </div>
-    </label>
+      <CustomSelect
+        value={value}
+        onChange={onChange}
+        options={options}
+        icon={icon}
+        ariaLabel={label}
+      />
+    </div>
   )
 }
 
@@ -69,8 +65,13 @@ export default function SettingsPage({
   onBack,
   theme = 'light',
   onThemeChange,
+  district = 'Erode',
+  onDistrictChange,
 }) {
-  const [settings, setSettings] = useState(() => loadSavedSettings())
+  const [settings, setSettings] = useState(() => ({
+    ...loadSavedSettings(),
+    district,
+  }))
   const [saved, setSaved] = useState(false)
 
   const persist = (next) => {
@@ -81,11 +82,26 @@ export default function SettingsPage({
     } catch {
       // ignore storage errors
     }
+    if (merged.district) {
+      onDistrictChange?.(merged.district)
+    }
     setSaved(true)
   }
 
   const handleChange = (field) => (e) => {
-    setSettings((prev) => ({ ...prev, [field]: e.target.value }))
+    const val = e.target.value
+    setSettings((prev) => ({ ...prev, [field]: val }))
+    if (field === 'district') {
+      onDistrictChange?.(val)
+    }
+    setSaved(false)
+  }
+
+  const handleSelectChange = (field) => (val) => {
+    setSettings((prev) => ({ ...prev, [field]: val }))
+    if (field === 'district') {
+      onDistrictChange?.(val)
+    }
     setSaved(false)
   }
 
@@ -136,7 +152,13 @@ export default function SettingsPage({
           </label>
 
           <div className="yield-grid-2">
-            <SelectField label="District" value={settings.district} onChange={handleChange('district')} options={DISTRICTS} />
+            <SelectField
+              label="District"
+              value={settings.district}
+              onChange={handleSelectChange('district')}
+              options={TAMIL_NADU_DISTRICTS}
+              icon={<MapPinIcon size={15} />}
+            />
             <label className="yield-field">
               <span className="yield-field__label">Farm Area (ha)</span>
               <div className="yield-input-wrap">
@@ -150,8 +172,18 @@ export default function SettingsPage({
                 />
               </div>
             </label>
-            <SelectField label="Soil Type" value={settings.soilType} onChange={handleChange('soilType')} options={SOIL_TYPES} />
-            <SelectField label="Language" value={settings.language} onChange={handleChange('language')} options={LANGUAGES} />
+            <SelectField
+              label="Soil Type"
+              value={settings.soilType}
+              onChange={handleSelectChange('soilType')}
+              options={SOIL_TYPES}
+            />
+            <SelectField
+              label="Language"
+              value={settings.language}
+              onChange={handleSelectChange('language')}
+              options={LANGUAGES}
+            />
           </div>
 
           <div className="settings-actions">

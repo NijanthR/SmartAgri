@@ -9,8 +9,19 @@ import CropSuitabilityCard from '../components/dashboard/CropSuitabilityCard'
 import FarmingCalendarCard from '../components/dashboard/FarmingCalendarCard'
 import FieldAlertsCard from '../components/dashboard/FieldAlertsCard'
 
-export default function HomePage({ isSidebarOpen, onToggleSidebar, onSelectNav }) {
+export default function HomePage({
+  isSidebarOpen,
+  onToggleSidebar,
+  onSelectNav,
+  district = 'Erode',
+}) {
   const [searchQuery, setSearchQuery] = useState('')
+  const [liveWeather, setLiveWeather] = useState(null)
+
+  const activeWeather =
+    liveWeather?.district?.toLowerCase() === district.toLowerCase()
+      ? liveWeather
+      : null
 
   return (
     <main className="homepage" aria-label="Dashboard">
@@ -29,13 +40,17 @@ export default function HomePage({ isSidebarOpen, onToggleSidebar, onSelectNav }
         <section className="dashboard-grid dashboard-grid--middle" aria-label="Models, predictions, and weather">
           <ModelStatusCard onOpenModel={(modelId) => onSelectNav?.(modelId)} />
           <RecentPredictionsCard onViewAll={() => onSelectNav?.('history')} />
-          <WeatherCard />
+          <WeatherCard district={district} onWeatherLoaded={setLiveWeather} />
         </section>
 
         <section className="dashboard-grid dashboard-grid--bottom" aria-label="Suitability map, calendar, and alerts">
-          <CropSuitabilityCard />
+          <CropSuitabilityCard district={district} />
           <FarmingCalendarCard />
-          <FieldAlertsCard />
+          <FieldAlertsCard
+            district={district}
+            weather={activeWeather}
+            onSelectAlert={(navTarget) => onSelectNav?.(navTarget)}
+          />
         </section>
       </div>
     </main>

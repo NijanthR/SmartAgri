@@ -12,14 +12,17 @@ import './App.css'
 
 const SETTINGS_STORAGE_KEY = 'smartagri_settings_v1'
 
-function loadInitialTheme() {
+function loadStoredPrefs() {
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (!raw) return 'light'
+    if (!raw) return { theme: 'light', district: 'Erode' }
     const parsed = JSON.parse(raw)
-    return parsed?.theme === 'dark' ? 'dark' : 'light'
+    return {
+      theme: parsed?.theme === 'dark' ? 'dark' : 'light',
+      district: parsed?.district || 'Erode',
+    }
   } catch {
-    return 'light'
+    return { theme: 'light', district: 'Erode' }
   }
 }
 
@@ -27,7 +30,8 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [activeNav, setActiveNav] = useState('dashboard')
   const [isAssistantOpen, setIsAssistantOpen] = useState(false)
-  const [theme, setTheme] = useState(() => loadInitialTheme())
+  const [theme, setTheme] = useState(() => loadStoredPrefs().theme)
+  const [district, setDistrict] = useState(() => loadStoredPrefs().district)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -42,6 +46,21 @@ function App() {
       window.localStorage.setItem(
         SETTINGS_STORAGE_KEY,
         JSON.stringify({ ...parsed, theme: normalized }),
+      )
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const handleDistrictChange = (nextDistrict) => {
+    if (!nextDistrict) return
+    setDistrict(nextDistrict)
+    try {
+      const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
+      const parsed = raw ? JSON.parse(raw) : {}
+      window.localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify({ ...parsed, district: nextDistrict }),
       )
     } catch {
       // ignore storage errors
@@ -101,6 +120,8 @@ function App() {
         onBack={handleBackToDashboard}
         theme={theme}
         onThemeChange={handleThemeChange}
+        district={district}
+        onDistrictChange={handleDistrictChange}
       />
     )
   } else {
@@ -109,6 +130,7 @@ function App() {
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={handleToggleSidebar}
         onSelectNav={setActiveNav}
+        district={district}
       />
     )
   }

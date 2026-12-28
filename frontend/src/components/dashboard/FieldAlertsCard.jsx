@@ -4,32 +4,15 @@ import {
   BellIcon,
   InfoCircleIcon,
 } from '../Icons'
+import { getDistrictAlerts } from '../../config/districts'
 
-const ALERTS = [
-  {
-    id: 'disease-risk',
-    title: 'Disease Risk Alert',
-    message: 'Higher chance of Brown Spot in rice. Monitor your field.',
-    tone: 'red',
-    icon: AlertTriangleIcon,
-  },
-  {
-    id: 'rainfall',
-    title: 'Rainfall Update',
-    message: 'Below normal rainfall expected next week.',
-    tone: 'amber',
-    icon: AlertTriangleIcon,
-  },
-  {
-    id: 'fertilizer',
-    title: 'Fertilizer Reminder',
-    message: 'Schedule nitrogen application for better yield.',
-    tone: 'green',
-    icon: InfoCircleIcon,
-  },
-]
+export default function FieldAlertsCard({
+  district = 'Erode',
+  weather = null,
+  onSelectAlert,
+}) {
+  const alerts = getDistrictAlerts(district, weather)
 
-export default function FieldAlertsCard({ onSelectAlert }) {
   return (
     <article className="dash-card">
       <div className="dash-card__header">
@@ -42,14 +25,15 @@ export default function FieldAlertsCard({ onSelectAlert }) {
       </div>
 
       <div className="alerts-list">
-        {ALERTS.map((alert) => {
-          const Icon = alert.icon
+        {alerts.map((alert) => {
+          const Icon =
+            alert.kind === 'info' ? InfoCircleIcon : AlertTriangleIcon
           return (
             <button
               key={alert.id}
               type="button"
               className={`alert-item alert-item--${alert.tone}`}
-              onClick={() => onSelectAlert?.(alert.id)}
+              onClick={() => onSelectAlert?.(alert.navTarget)}
             >
               <span className={`alert-item__icon alert-item__icon--${alert.tone}`}>
                 <Icon size={18} />

@@ -20,16 +20,9 @@ import cropHeaderIcon from '../assets/model-crop-icon.png'
 import cropRiceImg from '../assets/crop-rice.jpg'
 import cropGroundnutImg from '../assets/crop-groundnut.jpg'
 import cropMaizeImg from '../assets/crop-maize.jpg'
+import { TAMIL_NADU_DISTRICTS } from '../config/districts'
 
-const DISTRICTS = [
-  'Coimbatore',
-  'Erode',
-  'Thanjavur',
-  'Salem',
-  'Madurai',
-  'Tiruchirappalli',
-  'Tirunelveli',
-]
+const DISTRICTS = TAMIL_NADU_DISTRICTS
 
 const SEASONS = ['Rabi', 'Kharif', 'Summer / Zaid', 'Whole Year']
 
