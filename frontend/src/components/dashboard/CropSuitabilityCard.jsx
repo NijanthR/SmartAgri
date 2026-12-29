@@ -4,8 +4,10 @@ import {
   getDistrictMapPosition,
   getTopCropsForDistrict,
 } from '../../config/districts'
+import { useLanguage } from '../../config/useLanguage'
 
 export default function CropSuitabilityCard({ district = 'Erode' }) {
+  const { t } = useLanguage()
   const pinPosition = getDistrictMapPosition(district)
   const recommendedCrops = getTopCropsForDistrict(district)
 
@@ -16,8 +18,8 @@ export default function CropSuitabilityCard({ district = 'Erode' }) {
           <MapPinIcon size={20} />
         </span>
         <div>
-          <h3 className="dash-card__title">Crop Suitability Map</h3>
-          <p className="dash-card__subtitle">Best crops for {district}, Tamil Nadu</p>
+          <h3 className="dash-card__title">{t('suitabilityTitle')}</h3>
+          <p className="dash-card__subtitle">{t('suitabilitySub', { district })}</p>
         </div>
       </div>
 
@@ -51,7 +53,7 @@ export default function CropSuitabilityCard({ district = 'Erode' }) {
         </div>
 
         <div className="suitability-list-box">
-          <h4 className="suitability-list-box__title">Top Crops in your Region</h4>
+          <h4 className="suitability-list-box__title">{t('topCropsTitle')}</h4>
           <ul className="suitability-list">
             {recommendedCrops.map((crop) => (
               <li key={crop.rank} className="suitability-list__item">

@@ -1,16 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import TopHeader from '../components/TopHeader'
+import CustomSelect from '../components/CustomSelect'
 import {
   BagIcon,
   BarChartIcon,
   CalendarOutlineIcon,
-  ChevronDownIcon,
   ClipboardCheckIcon,
-  CloudRainIcon,
   CoinsStackIcon,
   DropletIcon,
   FieldPlotIcon,
-  FlaskIcon,
   HarvestBundleIcon,
   InfoOutlineIcon,
   LeafIcon,
@@ -19,7 +17,6 @@ import {
   RupeeBagIcon,
   ShieldCheckIcon,
   SoilMoundIcon,
-  SproutIcon,
   TargetIcon,
   ThermometerIcon,
   TrendArrowUpIcon,
@@ -28,164 +25,179 @@ import {
 import yieldHeaderIcon from '../assets/model-yield-icon.png'
 import yieldBannerBg from '../assets/yield-banner-bg.jpg'
 import { TAMIL_NADU_DISTRICTS } from '../config/districts'
+import { useLanguage } from '../config/useLanguage'
 
-const CROP_PROFILES = {
-  Rice: {
-    baseYield: 4280,
-    districtAvg: 3920,
-    pricePerTonne: 20000,
-    costPerHa: 50400,
-    confidence: '92.4%',
-    optimalPh: [6.0, 7.5],
-    optimalRain: [700, 1200],
-    optimalTemp: [25, 32],
-    optimalNpk: { n: '100 – 150', p: '50 – 80', k: '50 – 80' },
-  },
-  Groundnut: {
-    baseYield: 2450,
-    districtAvg: 2210,
-    pricePerTonne: 58000,
-    costPerHa: 42000,
-    confidence: '91.8%',
-    optimalPh: [6.0, 7.0],
-    optimalRain: [500, 850],
-    optimalTemp: [24, 30],
-    optimalNpk: { n: '25 – 40', p: '50 – 75', k: '75 – 100' },
-  },
-  Maize: {
-    baseYield: 5620,
-    districtAvg: 5180,
-    pricePerTonne: 21500,
-    costPerHa: 46000,
-    confidence: '93.2%',
-    optimalPh: [5.8, 7.2],
-    optimalRain: [600, 1000],
-    optimalTemp: [21, 30],
-    optimalNpk: { n: '120 – 160', p: '60 – 80', k: '40 – 60' },
-  },
-  Cotton: {
-    baseYield: 2180,
-    districtAvg: 1990,
-    pricePerTonne: 66000,
-    costPerHa: 54000,
-    confidence: '90.6%',
-    optimalPh: [6.0, 8.0],
-    optimalRain: [600, 950],
-    optimalTemp: [25, 34],
-    optimalNpk: { n: '80 – 120', p: '40 – 60', k: '40 – 60' },
-  },
-  Sorghum: {
-    baseYield: 3150,
-    districtAvg: 2890,
-    pricePerTonne: 29500,
-    costPerHa: 34000,
-    confidence: '91.1%',
-    optimalPh: [6.0, 7.5],
-    optimalRain: [450, 750],
-    optimalTemp: [26, 33],
-    optimalNpk: { n: '80 – 100', p: '40 – 50', k: '40 – 50' },
-  },
+const PRODUCTION_CROPS = [
+  'Rice',
+  'Maize',
+  'Groundnut',
+  'Sugarcane',
+  'Turmeric',
+  'Banana',
+  'Cotton (Lint)',
+  'Coconut',
+  'Arecanut',
+  'Arhar/Tur',
+  'Bajra',
+  'Cashewnut',
+  'Castor Seed',
+  'Coriander',
+  'Dry Chillies',
+  'Gram',
+  'Horse-gram',
+  'Jowar (Sorghum)',
+  'Moong (Green Gram)',
+  'Onion',
+  'Ragi',
+  'Sesamum',
+  'Sunflower',
+  'Sweet Potato',
+  'Tapioca',
+  'Urad',
+]
+
+const DEFAULT_FACTORS = {
+  optimalPh: [6.0, 7.5],
+  optimalRain: [600, 1100],
+  optimalTemp: [23, 32],
+  optimalNpk: { n: '80 – 120', p: '40 – 60', k: '40 – 60' },
 }
 
 const DISTRICTS = TAMIL_NADU_DISTRICTS
-
-const SEASONS = ['Kharif', 'Rabi', 'Summer / Zaid', 'Whole Year']
-const YEARS = ['2026', '2027', '2025', '2024']
+const SEASONS = ['Kharif', 'Rabi', 'Summer / Zaid', 'Whole Year', 'Autumn', 'Winter']
+const YEARS = ['2026', '2020', '2018', '2015', '2012', '2010', '2005']
 
 function formatINR(amount) {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return '—'
   const rounded = Math.round(amount)
   const sign = rounded < 0 ? '-₹' : '₹'
   return `${sign}${Math.abs(rounded).toLocaleString('en-IN')}`
 }
 
-function computePrediction(form) {
-  const profile = CROP_PROFILES[form.crop] || CROP_PROFILES.Rice
-  const area = Math.max(0.1, parseFloat(form.area) || 2.5)
-  const ph = parseFloat(form.soilPh) || 6.8
-  const nVal = parseFloat(form.n) || 120
-  const pVal = parseFloat(form.p) || 60
-  const kVal = parseFloat(form.k) || 60
-  const rain = parseFloat(form.rainfall) || 820
-  const temp = parseFloat(form.temperature) || 28.5
-
-  // Preserve exact mockup numbers for the default Rice / Erode / Kharif preset
-  const isDefaultPreset =
-    form.crop === 'Rice' &&
-    form.district === 'Erode' &&
-    form.season === 'Kharif' &&
-    Math.abs(area - 2.5) < 0.001 &&
-    Math.abs(ph - 6.8) < 0.001 &&
-    Math.abs(nVal - 120) < 0.001 &&
-    Math.abs(pVal - 60) < 0.001 &&
-    Math.abs(kVal - 60) < 0.001 &&
-    Math.abs(rain - 820) < 0.001 &&
-    Math.abs(temp - 28.5) < 0.001
-
-  let yieldKgHa = profile.baseYield
-  if (!isDefaultPreset) {
-    const midPh = (profile.optimalPh[0] + profile.optimalPh[1]) / 2
-    const phFactor = Math.max(0.82, 1 - Math.abs(ph - midPh) * 0.05)
-    const midRain = (profile.optimalRain[0] + profile.optimalRain[1]) / 2
-    const rainFactor = Math.max(0.84, 1 - Math.abs(rain - midRain) / (midRain * 3.5))
-    const midTemp = (profile.optimalTemp[0] + profile.optimalTemp[1]) / 2
-    const tempFactor = Math.max(0.85, 1 - Math.abs(temp - midTemp) * 0.015)
-    const npkFactor = Math.min(1.08, Math.max(0.86, 0.92 + (nVal + pVal + kVal) / 3000))
-    const seasonBoost = form.season === 'Kharif' ? 1 : form.season === 'Rabi' ? 0.97 : 0.94
-
-    yieldKgHa = Math.round(
-      profile.baseYield * phFactor * rainFactor * tempFactor * npkFactor * seasonBoost,
-    )
-  }
-
-  const totalTonnes = (yieldKgHa * area) / 1000
-  const expectedRevenue = totalTonnes * profile.pricePerTonne
-  const estimatedCost = area * profile.costPerHa
-  const netProfit = expectedRevenue - estimatedCost
-  const diffPct = ((yieldKgHa - profile.districtAvg) / profile.districtAvg) * 100
-
-  return {
+async function requestProductionPrediction(form, signal) {
+  const body = JSON.stringify({
     crop: form.crop,
-    yieldKgHa,
-    confidence: profile.confidence,
-    totalTonnes,
-    expectedRevenue,
-    estimatedCost,
-    netProfit,
-    districtAvg: profile.districtAvg,
-    diffPct,
-    profile,
+    district: form.district,
+    season: form.season,
+    year: parseInt(form.year, 10) || 2026,
+    area: Math.max(0.1, parseFloat(form.area) || 2.5),
+  })
+
+  const endpoints = [
+    '/api/predict-production',
+    'http://127.0.0.1:8000/api/predict-production',
+  ]
+
+  let lastError = null
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        signal,
+      })
+      const contentType = res.headers.get('content-type') || ''
+      if (res.ok && contentType.includes('application/json')) {
+        return await res.json()
+      }
+      lastError = new Error(`Prediction API responded with ${res.status}`)
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err
+      lastError = err
+    }
+  }
+  throw lastError || new Error('Unable to reach FastAPI prediction server')
+}
+
+function mapApiResult(data) {
+  return {
+    crop: data.crop,
+    district: data.district,
+    yieldDisplay: data.yield_display,
+    confidence: data.confidence,
+    totalProductionDisplay: data.total_production_display,
+    expectedRevenue: data.expected_revenue,
+    estimatedCost: data.estimated_cost,
+    netProfit: data.net_profit,
+    districtAvgDisplay: data.district_avg_display,
+    diffPct: data.diff_pct,
+    modelFile: data.model_file,
+    profile: {
+      optimalPh: data.optimal_ph || DEFAULT_FACTORS.optimalPh,
+      optimalRain: data.optimal_rain || DEFAULT_FACTORS.optimalRain,
+      optimalTemp: data.optimal_temp || DEFAULT_FACTORS.optimalTemp,
+      optimalNpk: data.optimal_npk || DEFAULT_FACTORS.optimalNpk,
+    },
   }
 }
 
-const INITIAL_FORM = {
-  crop: 'Rice',
-  district: 'Erode',
-  season: 'Kharif',
-  year: '2026',
-  area: '2.5',
-  soilPh: '6.8',
-  n: '120',
-  p: '60',
-  k: '60',
-  rainfall: '820',
-  temperature: '28.5',
-}
+export default function YieldPredictionPage({
+  isSidebarOpen,
+  onToggleSidebar,
+  onBack,
+  defaultDistrict = 'Erode',
+}) {
+  const { t } = useLanguage()
+  const [form, setForm] = useState(() => ({
+    crop: 'Rice',
+    district: defaultDistrict,
+    season: 'Kharif',
+    year: '2026',
+    area: '2.5',
+  }))
+  const [result, setResult] = useState(null)
+  const [isPredicting, setIsPredicting] = useState(true)
+  const [apiError, setApiError] = useState('')
 
-export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, onBack }) {
-  const [form, setForm] = useState(INITIAL_FORM)
-  const [result, setResult] = useState(() => computePrediction(INITIAL_FORM))
+  useEffect(() => {
+    const controller = new AbortController()
+    const timerId = window.setTimeout(() => {
+      setIsPredicting(true)
+      setApiError('')
+      requestProductionPrediction(form, controller.signal)
+        .then((data) => {
+          setResult(mapApiResult(data))
+          setIsPredicting(false)
+        })
+        .catch((err) => {
+          if (err?.name === 'AbortError') return
+          setApiError(
+            'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live CatBoost predictions.',
+          )
+          setIsPredicting(false)
+        })
+    }, 150)
+
+    return () => {
+      window.clearTimeout(timerId)
+      controller.abort()
+    }
+  }, [form])
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setResult(computePrediction(form))
+    setIsPredicting(true)
+    setApiError('')
+    try {
+      const data = await requestProductionPrediction(form)
+      setResult(mapApiResult(data))
+    } catch {
+      setApiError(
+        'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live CatBoost predictions.',
+      )
+    } finally {
+      setIsPredicting(false)
+    }
   }
 
-  const isAboveAvg = result.diffPct >= 0
-  const absDiffText = `${Math.abs(result.diffPct).toFixed(1)}%`
+  const isAboveAvg = (result?.diffPct ?? 0) >= 0
+  const absDiffText = result ? `${Math.abs(result.diffPct).toFixed(1)}%` : '0.0%'
+  const factors = result?.profile || DEFAULT_FACTORS
 
   return (
     <main className="homepage yield-page" aria-label="Yield Prediction">
@@ -194,270 +206,113 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
         onToggleSidebar={onToggleSidebar}
         onBack={onBack}
         titleIconSrc={yieldHeaderIcon}
-        title="Yield Prediction"
-        subtitle="Estimate expected crop yield based on crop, area and environmental factors."
+        title={t('yieldPageTitle')}
+        subtitle={t('yieldPageSub')}
         showSearch={false}
       />
 
       {/* Middle 2-column form + prediction result layout */}
-      <section className="yield-main-layout" aria-label="Yield prediction parameters and result">
-        {/* Left Card: Crop, Location & Environmental Form */}
+      <section className="yield-main-layout" aria-label={t('yieldPageTitle')}>
+        {/* Left Card: Crop & Location Form */}
         <form className="dash-card yield-form-card" onSubmit={handleSubmit}>
           <div className="yield-section-banner">
             <LeafSquareBadgeIcon size={22} />
-            <h2>Crop &amp; Location Details</h2>
+            <h2>{t('cropLocationDetails')}</h2>
           </div>
 
           <div className="yield-grid-2">
-            <label className="yield-field">
+            <div className="yield-field">
               <span className="yield-field__label">
-                Crop <span className="yield-req">*</span>
+                {t('cropLabel')} <span className="yield-req">*</span>
               </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <LeafIcon size={15} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.crop}
-                  onChange={(e) => updateField('crop', e.target.value)}
-                >
-                  {Object.keys(CROP_PROFILES).map((cropName) => (
-                    <option key={cropName} value={cropName}>
-                      {cropName}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
+              <CustomSelect
+                value={form.crop}
+                onChange={(val) => updateField('crop', val)}
+                options={PRODUCTION_CROPS}
+                icon={<LeafIcon size={15} />}
+                ariaLabel={t('cropLabel')}
+              />
+            </div>
 
-            <label className="yield-field">
+            <div className="yield-field">
               <span className="yield-field__label">
-                District <span className="yield-req">*</span>
+                {t('districtLabel')} <span className="yield-req">*</span>
               </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <MapPinIcon size={15} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.district}
-                  onChange={(e) => updateField('district', e.target.value)}
-                >
-                  {DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
+              <CustomSelect
+                value={form.district}
+                onChange={(val) => updateField('district', val)}
+                options={DISTRICTS}
+                icon={<MapPinIcon size={15} />}
+                ariaLabel={t('districtLabel')}
+              />
+            </div>
 
-            <label className="yield-field">
+            <div className="yield-field">
               <span className="yield-field__label">
-                Season <span className="yield-req">*</span>
+                {t('seasonLabel')} <span className="yield-req">*</span>
               </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <CalendarOutlineIcon size={15} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.season}
-                  onChange={(e) => updateField('season', e.target.value)}
-                >
-                  {SEASONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
+              <CustomSelect
+                value={form.season}
+                onChange={(val) => updateField('season', val)}
+                options={SEASONS}
+                icon={<CalendarOutlineIcon size={15} />}
+                ariaLabel={t('seasonLabel')}
+              />
+            </div>
 
-            <label className="yield-field">
+            <div className="yield-field">
               <span className="yield-field__label">
-                Year <span className="yield-req">*</span>
+                {t('yearLabel')} <span className="yield-req">*</span>
               </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <CalendarOutlineIcon size={15} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.year}
-                  onChange={(e) => updateField('year', e.target.value)}
-                >
-                  {YEARS.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
+              <CustomSelect
+                value={form.year}
+                onChange={(val) => updateField('year', val)}
+                options={YEARS}
+                icon={<CalendarOutlineIcon size={15} />}
+                ariaLabel={t('yearLabel')}
+              />
+            </div>
           </div>
 
-          <div className="yield-form-divider" role="separator" />
-
-          <div className="yield-subheading">
-            <span className="yield-subheading__icon">
-              <SproutIcon size={19} />
+          <label className="yield-field">
+            <span className="yield-field__label">
+              {t('areaLabel')} <span className="yield-req">*</span>
             </span>
-            <h2>Cultivation &amp; Environmental Details</h2>
-          </div>
-
-          <div className="yield-grid-5">
-            <label className="yield-field">
-              <span className="yield-field__label">
-                Area (ha) <span className="yield-req">*</span>
+            <div className="yield-input-wrap">
+              <span className="yield-input__icon">
+                <FieldPlotIcon size={15} />
               </span>
-              <div className="yield-input-wrap">
-                <span className="yield-input__icon">
-                  <FieldPlotIcon size={15} />
-                </span>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  className="yield-input"
-                  value={form.area}
-                  onChange={(e) => updateField('area', e.target.value)}
-                  required
-                />
-              </div>
-            </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0.1"
+                className="yield-input"
+                value={form.area}
+                onChange={(e) => updateField('area', e.target.value)}
+                required
+              />
+            </div>
+          </label>
 
-            <label className="yield-field">
-              <span className="yield-field__label">Soil pH</span>
-              <div className="yield-input-wrap">
-                <span className="yield-input__icon">
-                  <FlaskIcon size={15} />
-                </span>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="3"
-                  max="10"
-                  className="yield-input"
-                  value={form.soilPh}
-                  onChange={(e) => updateField('soilPh', e.target.value)}
-                />
-              </div>
-            </label>
+          {apiError && (
+            <p className="pest-upload-error" role="alert">
+              {apiError}
+            </p>
+          )}
 
-            <label className="yield-field">
-              <span className="yield-field__label">N (kg/ha)</span>
-              <div className="yield-input-wrap">
-                <span className="yield-npk-badge" aria-hidden="true">
-                  N
-                </span>
-                <input
-                  type="number"
-                  step="1"
-                  min="0"
-                  className="yield-input"
-                  value={form.n}
-                  onChange={(e) => updateField('n', e.target.value)}
-                />
-              </div>
-            </label>
-
-            <label className="yield-field">
-              <span className="yield-field__label">P (kg/ha)</span>
-              <div className="yield-input-wrap">
-                <span className="yield-npk-badge" aria-hidden="true">
-                  P
-                </span>
-                <input
-                  type="number"
-                  step="1"
-                  min="0"
-                  className="yield-input"
-                  value={form.p}
-                  onChange={(e) => updateField('p', e.target.value)}
-                />
-              </div>
-            </label>
-
-            <label className="yield-field">
-              <span className="yield-field__label">K (kg/ha)</span>
-              <div className="yield-input-wrap">
-                <span className="yield-npk-badge" aria-hidden="true">
-                  K
-                </span>
-                <input
-                  type="number"
-                  step="1"
-                  min="0"
-                  className="yield-input"
-                  value={form.k}
-                  onChange={(e) => updateField('k', e.target.value)}
-                />
-              </div>
-            </label>
-          </div>
-
-          <div className="yield-grid-2">
-            <label className="yield-field">
-              <span className="yield-field__label">Annual Rainfall (mm)</span>
-              <div className="yield-input-wrap">
-                <span className="yield-input__icon">
-                  <CloudRainIcon size={16} />
-                </span>
-                <input
-                  type="number"
-                  step="1"
-                  min="0"
-                  className="yield-input"
-                  value={form.rainfall}
-                  onChange={(e) => updateField('rainfall', e.target.value)}
-                />
-              </div>
-            </label>
-
-            <label className="yield-field">
-              <span className="yield-field__label">Avg. Temperature (°C)</span>
-              <div className="yield-input-wrap">
-                <span className="yield-input__icon">
-                  <ThermometerIcon size={16} />
-                </span>
-                <input
-                  type="number"
-                  step="0.1"
-                  className="yield-input"
-                  value={form.temperature}
-                  onChange={(e) => updateField('temperature', e.target.value)}
-                />
-              </div>
-            </label>
-          </div>
-
-          <button type="submit" className="yield-submit-btn">
+          <button type="submit" className="yield-submit-btn" disabled={isPredicting}>
             <BarChartIcon size={19} />
-            <span>Predict Yield</span>
+            <span>{isPredicting ? t('predictingBtn') : t('predictYieldBtn')}</span>
           </button>
         </form>
 
         {/* Right Card: Prediction Result */}
-        <article className="dash-card yield-result-card">
+        <article className="dash-card yield-result-card" aria-busy={isPredicting}>
           <div className="yield-section-banner">
             <span className="yield-section-banner__icon">
               <TargetIcon size={20} />
             </span>
-            <h2>Prediction Result</h2>
+            <h2>{t('predictionResult')}</h2>
           </div>
 
           <div
@@ -465,13 +320,19 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
             style={{ backgroundImage: `url(${yieldBannerBg})` }}
           >
             <div className="yield-hero-banner__content">
-              <span className="yield-hero-banner__eyebrow">Estimated Yield</span>
+              <span className="yield-hero-banner__eyebrow">
+                {t('estimatedYield')} • {result?.district || form.district}
+              </span>
               <div className="yield-hero-banner__value">
-                {result.yieldKgHa.toLocaleString('en-IN')} kg/ha
+                {result ? result.yieldDisplay : isPredicting ? t('predictingBtn') : '—'}
               </div>
               <div className="yield-hero-banner__confidence">
                 <ShieldCheckIcon size={15} />
-                <span>Confidence: {result.confidence}</span>
+                <span>
+                  {result
+                    ? `${t('confidenceLabel')} ${result.confidence} • ${result.modelFile}`
+                    : t('waitingCatboost')}
+                </span>
               </div>
             </div>
           </div>
@@ -481,9 +342,9 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <span className="yield-stat-card__icon">
                 <HarvestBundleIcon size={24} />
               </span>
-              <span className="yield-stat-card__label">Total Production</span>
+              <span className="yield-stat-card__label">{t('totalProduction')}</span>
               <strong className="yield-stat-card__value">
-                {result.totalTonnes.toFixed(2)} tonnes
+                {result ? result.totalProductionDisplay : '—'}
               </strong>
             </div>
 
@@ -491,9 +352,9 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <span className="yield-stat-card__icon">
                 <CoinsStackIcon size={24} />
               </span>
-              <span className="yield-stat-card__label">Expected Revenue</span>
+              <span className="yield-stat-card__label">{t('expectedRevenue')}</span>
               <strong className="yield-stat-card__value">
-                {formatINR(result.expectedRevenue)}
+                {formatINR(result?.expectedRevenue)}
               </strong>
             </div>
 
@@ -501,9 +362,9 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <span className="yield-stat-card__icon">
                 <RupeeBagIcon size={24} />
               </span>
-              <span className="yield-stat-card__label">Estimated Cost</span>
+              <span className="yield-stat-card__label">{t('estimatedCost')}</span>
               <strong className="yield-stat-card__value">
-                {formatINR(result.estimatedCost)}
+                {formatINR(result?.estimatedCost)}
               </strong>
             </div>
 
@@ -511,9 +372,9 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <span className="yield-stat-card__icon">
                 <TrendUpBarsIcon size={24} />
               </span>
-              <span className="yield-stat-card__label">Net Profit</span>
+              <span className="yield-stat-card__label">{t('netProfit')}</span>
               <strong className="yield-stat-card__value">
-                {formatINR(result.netProfit)}
+                {formatINR(result?.netProfit)}
               </strong>
             </div>
           </div>
@@ -523,33 +384,35 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <InfoOutlineIcon size={20} />
             </span>
             <div className="yield-insight-box__body">
-              <strong>Insight</strong>
+              <strong>{t('insightTitle')}</strong>
               <p>
-                The predicted yield is {isAboveAvg ? 'higher' : 'lower'} than the district
-                average ({result.districtAvg.toLocaleString('en-IN')} kg/ha) by{' '}
-                <strong>{absDiffText}</strong>.
+                {result
+                  ? `In ${result.district}, predicted yield is ${isAboveAvg ? 'higher' : 'lower'} than the whole-year baseline (${result.districtAvgDisplay}) by ${absDiffText}.`
+                  : t('insightDefault')}
               </p>
             </div>
-            <span
-              className={`yield-insight-pill ${isAboveAvg ? 'yield-insight-pill--up' : 'yield-insight-pill--down'}`}
-            >
-              <TrendArrowUpIcon size={13} />
-              <span>
-                {isAboveAvg ? '+' : '-'}
-                {absDiffText}
+            {result && (
+              <span
+                className={`yield-insight-pill ${isAboveAvg ? 'yield-insight-pill--up' : 'yield-insight-pill--down'}`}
+              >
+                <TrendArrowUpIcon size={13} />
+                <span>
+                  {isAboveAvg ? '+' : '-'}
+                  {absDiffText}
+                </span>
               </span>
-            </span>
+            )}
           </div>
         </article>
       </section>
 
       {/* Bottom full-width strip: Key Factors */}
-      <section className="dash-card yield-factors-card" aria-label="Key Factors">
+      <section className="dash-card yield-factors-card" aria-label={t('keyFactors')}>
         <div className="yield-factors__brand">
           <span className="yield-factors__brand-icon">
             <ClipboardCheckIcon size={23} />
           </span>
-          <h3>Key Factors</h3>
+          <h3>{t('keyFactors')}</h3>
         </div>
 
         <div className="yield-factors__items">
@@ -558,8 +421,8 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <LeafIcon size={20} />
             </span>
             <div>
-              <h4>Crop</h4>
-              <p>{result.crop}</p>
+              <h4>{t('cropLabel')}</h4>
+              <p>{result?.crop || form.crop}</p>
             </div>
           </div>
 
@@ -568,12 +431,11 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <SoilMoundIcon size={21} />
             </span>
             <div>
-              <h4>Soil pH</h4>
+              <h4>{t('soilPhLabel')}</h4>
               <p>
-                {result.profile.optimalPh[0].toFixed(1)} –{' '}
-                {result.profile.optimalPh[1].toFixed(1)}
+                {factors.optimalPh[0].toFixed(1)} – {factors.optimalPh[1].toFixed(1)}
                 <br />
-                (Optimal)
+                {t('optimalLabel')}
               </p>
             </div>
           </div>
@@ -583,12 +445,12 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <DropletIcon size={20} />
             </span>
             <div>
-              <h4>Rainfall</h4>
+              <h4>{t('rainfall')}</h4>
               <p>
-                {result.profile.optimalRain[0].toLocaleString('en-IN')} –{' '}
-                {result.profile.optimalRain[1].toLocaleString('en-IN')} mm
+                {factors.optimalRain[0].toLocaleString('en-IN')} –{' '}
+                {factors.optimalRain[1].toLocaleString('en-IN')} mm
                 <br />
-                (Ideal)
+                {t('idealLabel')}
               </p>
             </div>
           </div>
@@ -598,11 +460,11 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <ThermometerIcon size={20} />
             </span>
             <div>
-              <h4>Temperature</h4>
+              <h4>{t('temperatureLabel')}</h4>
               <p>
-                {result.profile.optimalTemp[0]} – {result.profile.optimalTemp[1]} °C
+                {factors.optimalTemp[0]} – {factors.optimalTemp[1]} °C
                 <br />
-                (Optimal)
+                {t('optimalLabel')}
               </p>
             </div>
           </div>
@@ -612,13 +474,13 @@ export default function YieldPredictionPage({ isSidebarOpen, onToggleSidebar, on
               <BagIcon size={21} />
             </span>
             <div>
-              <h4>NPK (kg/ha)</h4>
+              <h4>{t('npkLabel')}</h4>
               <p>
-                N: {result.profile.optimalNpk.n}
+                N: {factors.optimalNpk.n}
                 <br />
-                P: {result.profile.optimalNpk.p}
+                P: {factors.optimalNpk.p}
                 <br />
-                K: {result.profile.optimalNpk.k}
+                K: {factors.optimalNpk.k}
               </p>
             </div>
           </div>

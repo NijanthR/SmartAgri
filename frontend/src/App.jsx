@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LanguageProvider } from './config/i18n'
 import Sidebar from './components/Sidebar'
 import AiAssistantSidebar from './components/AiAssistantSidebar'
 import HomePage from './pages/HomePage'
@@ -15,14 +16,15 @@ const SETTINGS_STORAGE_KEY = 'smartagri_settings_v1'
 function loadStoredPrefs() {
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (!raw) return { theme: 'light', district: 'Erode' }
+    if (!raw) return { theme: 'light', district: 'Erode', language: 'English' }
     const parsed = JSON.parse(raw)
     return {
       theme: parsed?.theme === 'dark' ? 'dark' : 'light',
       district: parsed?.district || 'Erode',
+      language: parsed?.language || 'English',
     }
   } catch {
-    return { theme: 'light', district: 'Erode' }
+    return { theme: 'light', district: 'Erode', language: 'English' }
   }
 }
 
@@ -32,6 +34,7 @@ function App() {
   const [isAssistantOpen, setIsAssistantOpen] = useState(false)
   const [theme, setTheme] = useState(() => loadStoredPrefs().theme)
   const [district, setDistrict] = useState(() => loadStoredPrefs().district)
+  const [language, setLanguage] = useState(() => loadStoredPrefs().language)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -67,6 +70,21 @@ function App() {
     }
   }
 
+  const handleLanguageChange = (nextLanguage) => {
+    if (!nextLanguage) return
+    setLanguage(nextLanguage)
+    try {
+      const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
+      const parsed = raw ? JSON.parse(raw) : {}
+      window.localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify({ ...parsed, language: nextLanguage }),
+      )
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   const handleToggleSidebar = () => setIsSidebarOpen((open) => !open)
   const handleBackToDashboard = () => setActiveNav('dashboard')
 
@@ -93,6 +111,7 @@ function App() {
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={handleToggleSidebar}
         onBack={handleBackToDashboard}
+        defaultDistrict={district}
       />
     )
   } else if (activeNav === 'crop') {
@@ -122,6 +141,8 @@ function App() {
         onThemeChange={handleThemeChange}
         district={district}
         onDistrictChange={handleDistrictChange}
+        language={language}
+        onLanguageChange={handleLanguageChange}
       />
     )
   } else {
@@ -136,19 +157,21 @@ function App() {
   }
 
   return (
-    <div className="app-layout">
-      <Sidebar
-        isOpen={isSidebarOpen}
-        activeNav={activeNav}
-        onSelectNav={setActiveNav}
-      />
-      {pageContent}
-      <AiAssistantSidebar
-        isOpen={isAssistantOpen}
-        onOpen={() => setIsAssistantOpen(true)}
-        onClose={() => setIsAssistantOpen(false)}
-      />
-    </div>
+    <LanguageProvider language={language}>
+      <div className="app-layout">
+        <Sidebar
+          isOpen={isSidebarOpen}
+          activeNav={activeNav}
+          onSelectNav={setActiveNav}
+        />
+        {pageContent}
+        <AiAssistantSidebar
+          isOpen={isAssistantOpen}
+          onOpen={() => setIsAssistantOpen(true)}
+          onClose={() => setIsAssistantOpen(false)}
+        />
+      </div>
+    </LanguageProvider>
   )
 }
 

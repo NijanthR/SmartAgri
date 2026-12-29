@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import TopHeader from '../components/TopHeader'
+import { useLanguage } from '../config/useLanguage'
 import {
   AlertOutlineIcon,
   BugIcon,
@@ -131,6 +132,7 @@ const PEST_EXAMPLES = [
 ]
 
 export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBack }) {
+  const { t } = useLanguage()
   const fileInputRef = useRef(null)
   const [selectedExampleId, setSelectedExampleId] = useState('armyworm')
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null)
@@ -201,8 +203,8 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
         onToggleSidebar={onToggleSidebar}
         onBack={onBack}
         titleIconSrc={pestHeaderIcon}
-        title="Pest Detection"
-        subtitle="Identify crop pests from images and get control measures."
+        title={t('pestPageTitle')}
+        subtitle={t('pestPageSub')}
         showSearch={false}
       />
 
@@ -242,11 +244,9 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
             <span className="pest-dropzone__icon">
               <CloudUploadIcon size={52} />
             </span>
-            <h2 className="pest-dropzone__title">Upload Pest Image</h2>
-            <p className="pest-dropzone__hint">
-              Drag and drop an image or click to browse
-            </p>
-            <p className="pest-dropzone__subhint">(JPG, JPEG, PNG – Max 10 MB)</p>
+            <h2 className="pest-dropzone__title">{t('uploadPestTitle')}</h2>
+            <p className="pest-dropzone__hint">{t('uploadDropHint')}</p>
+            <p className="pest-dropzone__subhint">{t('uploadFormatHint')}</p>
 
             <button
               type="button"
@@ -257,7 +257,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               }}
             >
               <ImageFrameIcon size={17} />
-              <span>Choose Image</span>
+              <span>{t('chooseImage')}</span>
             </button>
 
             {uploadedFileName && (
@@ -278,7 +278,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               <span className="pest-examples__icon">
                 <ImageFrameIcon size={18} />
               </span>
-              <h3 className="pest-examples__title">Example Images</h3>
+              <h3 className="pest-examples__title">{t('exampleImages')}</h3>
             </div>
             <div className="pest-examples__list">
               {PEST_EXAMPLES.map((item) => {
@@ -319,7 +319,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                   <div className="pest-result__info">
                     <span className="pest-result__badge">
                       <CheckCircleSolidIcon size={15} />
-                      <span>Prediction Result</span>
+                      <span>{t('predictionResult')}</span>
                     </span>
 
                     <h2 className="pest-result__name">{activePrediction.label}</h2>
@@ -327,7 +327,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                     <div className="pest-result__confidence">
                       <ShieldCheckIcon size={16} />
                       <span>
-                        Confidence: <strong>{activePrediction.confidence}</strong>
+                        {t('confidenceLabel')} <strong>{activePrediction.confidence}</strong>
                       </span>
                     </div>
                   </div>
@@ -336,28 +336,28 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                     <div className="pest-meta-row">
                       <dt>
                         <LeafIcon size={15} />
-                        <span>Type</span>
+                        <span>{t('pestTypeLabel')}</span>
                       </dt>
                       <dd>{activePrediction.type}</dd>
                     </div>
                     <div className="pest-meta-row">
                       <dt>
                         <SproutIcon size={15} />
-                        <span>Major Crops</span>
+                        <span>{t('majorCropsLabel')}</span>
                       </dt>
                       <dd>{activePrediction.majorCrops}</dd>
                     </div>
                     <div className="pest-meta-row">
                       <dt>
                         <CalendarOutlineIcon size={15} />
-                        <span>Lifecycle</span>
+                        <span>{t('lifecycleLabel')}</span>
                       </dt>
                       <dd>{activePrediction.lifecycle}</dd>
                     </div>
                     <div className="pest-meta-row">
                       <dt>
                         <AlertOutlineIcon size={15} />
-                        <span>Severity</span>
+                        <span>{t('severityLabel')}</span>
                       </dt>
                       <dd>
                         <span
@@ -375,7 +375,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                     <span className="pest-details-box__icon">
                       <BugIcon size={17} />
                     </span>
-                    <h3 className="pest-details-box__title">Pest Details</h3>
+                    <h3 className="pest-details-box__title">{t('pestDetails')}</h3>
                   </div>
                   <p className="pest-details-box__desc">{activePrediction.details}</p>
                 </div>
@@ -389,7 +389,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               <span className="pest-control-card__icon">
                 <ShieldCheckIcon size={20} />
               </span>
-              <h3 className="pest-control-card__title">Control Measures</h3>
+              <h3 className="pest-control-card__title">{t('controlMeasures')}</h3>
             </div>
 
             <div className="pest-control-grid">
@@ -398,7 +398,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                   <SprayBottleIcon size={26} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Chemical</h4>
+                  <h4>{t('chemicalLabel')}</h4>
                   <p>{activePrediction.controls.chemical}</p>
                 </div>
               </div>
@@ -408,7 +408,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                   <TrapIcon size={26} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Monitoring</h4>
+                  <h4>{t('monitoringLabel')}</h4>
                   <p>{activePrediction.controls.monitoring}</p>
                 </div>
               </div>
@@ -418,7 +418,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                   <LeafRemoveIcon size={26} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Cultural</h4>
+                  <h4>{t('culturalLabel')}</h4>
                   <p>{activePrediction.controls.cultural}</p>
                 </div>
               </div>
@@ -428,7 +428,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
                   <PreventiveLeavesIcon size={26} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Preventive</h4>
+                  <h4>{t('preventiveLabel')}</h4>
                   <p>{activePrediction.controls.preventive}</p>
                 </div>
               </div>
@@ -438,12 +438,12 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
       </section>
 
       {/* Bottom full-width strip: Key Information */}
-      <section className="dash-card pest-key-info-card" aria-label="Key Information">
+      <section className="dash-card pest-key-info-card" aria-label={t('keyInformation')}>
         <div className="pest-key-info__brand">
           <span className="pest-key-info__brand-icon">
             <InfoOutlineIcon size={22} />
           </span>
-          <h3>Key Information</h3>
+          <h3>{t('keyInformation')}</h3>
         </div>
 
         <div className="pest-key-info__items">
@@ -452,7 +452,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               <TargetIcon size={22} />
             </span>
             <div>
-              <h4>Symptoms</h4>
+              <h4>{t('symptomsLabel')}</h4>
               <p>{activePrediction.keyInfo.symptoms}</p>
             </div>
           </div>
@@ -462,7 +462,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               <YieldBarsIcon size={22} />
             </span>
             <div>
-              <h4>Yield Loss</h4>
+              <h4>{t('yieldLossLabel')}</h4>
               <p>{activePrediction.keyInfo.yieldLoss}</p>
             </div>
           </div>
@@ -472,7 +472,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               <CalendarOutlineIcon size={21} />
             </span>
             <div>
-              <h4>Peak Period</h4>
+              <h4>{t('peakPeriodLabel')}</h4>
               <p>{activePrediction.keyInfo.peakPeriod}</p>
             </div>
           </div>
@@ -482,7 +482,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
               <LayersIcon size={21} />
             </span>
             <div>
-              <h4>Management (IPM)</h4>
+              <h4>{t('managementIpmLabel')}</h4>
               <p>{activePrediction.keyInfo.ipm}</p>
             </div>
           </div>

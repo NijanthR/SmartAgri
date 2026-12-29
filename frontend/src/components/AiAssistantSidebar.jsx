@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import assistantIcon from '../assets/nav-assistant-icon.png'
+import { useLanguage } from '../config/useLanguage'
 
 const INITIAL_MESSAGES = [
   {
@@ -100,6 +101,7 @@ function formatCurrentTime() {
 }
 
 export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
+  const { t } = useLanguage()
   const [messages, setMessages] = useState(INITIAL_MESSAGES)
   const [inputValue, setInputValue] = useState('')
   const [selectedFiles, setSelectedFiles] = useState([])
@@ -434,7 +436,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
           <img src={assistantIcon} alt="" aria-hidden="true" />
           <span className="ai-fab__online-dot" aria-hidden="true" />
         </span>
-        <span className="ai-fab__label">AI Assistant</span>
+        <span className="ai-fab__label">{t('aiAssistantLabel')}</span>
       </button>
 
       {/* Subtle backdrop when right chat sidebar is open */}
@@ -457,10 +459,10 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
               <img src={assistantIcon} alt="" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="ai-chat-sidebar__title">SmartAgri AI</h2>
+              <h2 className="ai-chat-sidebar__title">{t('brandName')}</h2>
               <p className="ai-chat-sidebar__status">
                 <span className="ai-chat-sidebar__status-dot" aria-hidden="true" />
-                <span>Online • Farm Expert</span>
+                <span>{t('aiOnlineStatus')}</span>
               </p>
             </div>
           </div>
@@ -613,7 +615,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
             >
               <span className="ai-chat-voice-bar__dot" aria-hidden="true" />
               <span>
-                {isListening ? 'Listening... speak your farming question' : voiceNotice}
+                {isListening ? t('aiListening') : voiceNotice}
               </span>
             </div>
           )}
@@ -701,8 +703,8 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
               className="ai-chat-composer__input"
               placeholder={
                 isListening
-                  ? 'Listening...'
-                  : 'Ask about crops, pests, diseases...'
+                  ? t('aiListening')
+                  : t('aiInputPlaceholder')
               }
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}

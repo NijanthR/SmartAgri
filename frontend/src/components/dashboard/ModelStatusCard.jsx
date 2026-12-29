@@ -3,15 +3,18 @@ import diseaseIcon from '../../assets/model-disease-icon.png'
 import pestIcon from '../../assets/model-pest-icon.png'
 import yieldIcon from '../../assets/model-yield-icon.png'
 import cropIcon from '../../assets/model-crop-icon.png'
+import { useLanguage } from '../../config/useLanguage'
 
 const MODELS = [
-  { id: 'disease', name: 'Disease Detection Model', status: 'Online', iconSrc: diseaseIcon },
-  { id: 'pest', name: 'Pest Detection Model', status: 'Online', iconSrc: pestIcon },
-  { id: 'yield', name: 'Yield Prediction Model', status: 'Online', iconSrc: yieldIcon },
-  { id: 'crop', name: 'Crop Recommendation Model', status: 'Online', iconSrc: cropIcon },
+  { id: 'disease', nameKey: 'modelDisease', iconSrc: diseaseIcon },
+  { id: 'pest', nameKey: 'modelPest', iconSrc: pestIcon },
+  { id: 'yield', nameKey: 'modelYield', iconSrc: yieldIcon },
+  { id: 'crop', nameKey: 'modelCrop', iconSrc: cropIcon },
 ]
 
 export default function ModelStatusCard({ onOpenModel }) {
+  const { t } = useLanguage()
+
   return (
     <article className="dash-card">
       <div className="dash-card__header">
@@ -19,8 +22,8 @@ export default function ModelStatusCard({ onOpenModel }) {
           <LayersIcon size={20} />
         </span>
         <div>
-          <h3 className="dash-card__title">AI Model Status</h3>
-          <p className="dash-card__subtitle">Your trained models and agents</p>
+          <h3 className="dash-card__title">{t('modelStatusTitle')}</h3>
+          <p className="dash-card__subtitle">{t('quickToolsSub')}</p>
         </div>
       </div>
 
@@ -35,15 +38,15 @@ export default function ModelStatusCard({ onOpenModel }) {
                   className="model-list__icon-img"
                 />
               </span>
-              <span className="model-list__name">{model.name}</span>
+              <span className="model-list__name">{t(model.nameKey)}</span>
             </div>
 
             <div className="model-list__right">
-              <span className="status-pill status-pill--online">{model.status}</span>
+              <span className="status-pill status-pill--online">{t('online')}</span>
               <button
                 type="button"
                 className="row-action-btn"
-                aria-label={`Open ${model.name}`}
+                aria-label={`Open ${t(model.nameKey)}`}
                 onClick={() => onOpenModel?.(model.id)}
               >
                 <ExternalLinkIcon size={14} />

@@ -8,6 +8,7 @@ import {
   WindIcon,
 } from '../Icons'
 import { backgroundImages } from '../../config/backgrounds'
+import { useLanguage } from '../../config/useLanguage'
 
 const FALLBACK_WEATHER = {
   temp_display: '28°C',
@@ -86,6 +87,7 @@ function WeatherConditionGraphic({ conditionMain }) {
 }
 
 export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
+  const { t } = useLanguage()
   const [weather, setWeather] = useState(FALLBACK_WEATHER)
   const [loadedDistrict, setLoadedDistrict] = useState(null)
   const isLoading = loadedDistrict !== district
@@ -112,10 +114,10 @@ export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
     : undefined
 
   const metrics = [
-    { label: 'Humidity', value: weather.humidity_display, icon: DropletIcon },
-    { label: 'Wind', value: weather.wind_display, icon: WindIcon },
-    { label: 'Rainfall', value: weather.rainfall_display, icon: CloudRainIcon },
-    { label: 'Feels Like', value: weather.feels_like_display, icon: ThermometerIcon },
+    { label: t('humidity'), value: weather.humidity_display, icon: DropletIcon },
+    { label: t('wind'), value: weather.wind_display, icon: WindIcon },
+    { label: t('rainfall'), value: weather.rainfall_display, icon: CloudRainIcon },
+    { label: t('feelsLike'), value: weather.feels_like_display, icon: ThermometerIcon },
   ]
 
   return (
@@ -125,7 +127,7 @@ export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
           <MapPinIcon size={20} />
         </span>
         <div>
-          <h3 className="dash-card__title">Weather &amp; Field Conditions</h3>
+          <h3 className="dash-card__title">{t('weatherTitle')}</h3>
           <p className="dash-card__subtitle weather-card__location">
             {district}, Tamil Nadu
           </p>
@@ -141,7 +143,7 @@ export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
           <div>
             <div className="weather-showcase__temp">{weather.temp_display}</div>
             <div className="weather-showcase__cond">
-              {isLoading ? 'Updating...' : weather.condition}
+              {isLoading ? t('updating') : weather.condition}
             </div>
           </div>
         </div>

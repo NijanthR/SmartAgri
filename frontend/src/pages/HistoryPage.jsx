@@ -6,12 +6,13 @@ import diseaseIcon from '../assets/model-disease-icon.png'
 import pestIcon from '../assets/model-pest-icon.png'
 import yieldIcon from '../assets/model-yield-icon.png'
 import cropIcon from '../assets/model-crop-icon.png'
+import { useLanguage } from '../config/useLanguage'
 
 const TASKS = {
-  Disease: { nav: 'disease', tone: 'green', icon: diseaseIcon },
-  Pest: { nav: 'pest', tone: 'red', icon: pestIcon },
-  Yield: { nav: 'yield', tone: 'green', icon: yieldIcon },
-  Recommend: { nav: 'crop', tone: 'green', icon: cropIcon },
+  Disease: { nav: 'disease', tone: 'green', icon: diseaseIcon, labelKey: 'filterDisease' },
+  Pest: { nav: 'pest', tone: 'red', icon: pestIcon, labelKey: 'filterPest' },
+  Yield: { nav: 'yield', tone: 'green', icon: yieldIcon, labelKey: 'filterYield' },
+  Recommend: { nav: 'crop', tone: 'green', icon: cropIcon, labelKey: 'filterRecommend' },
 }
 
 const INITIAL_HISTORY = [
@@ -25,7 +26,13 @@ const INITIAL_HISTORY = [
   { id: 8, crop: 'Maize', task: 'Yield', result: '5,620 kg/ha', confidence: 93.2, district: 'Madurai', date: 'Dec 15, 2026' },
 ]
 
-const FILTER_TABS = ['All', 'Disease', 'Pest', 'Yield', 'Recommend']
+const FILTER_TABS = [
+  { id: 'All', labelKey: 'filterAll' },
+  { id: 'Disease', labelKey: 'filterDisease' },
+  { id: 'Pest', labelKey: 'filterPest' },
+  { id: 'Yield', labelKey: 'filterYield' },
+  { id: 'Recommend', labelKey: 'filterRecommend' },
+]
 
 export default function HistoryPage({
   isSidebarOpen,
@@ -33,6 +40,7 @@ export default function HistoryPage({
   onBack,
   onSelectNav,
 }) {
+  const { t } = useLanguage()
   const [records, setRecords] = useState(INITIAL_HISTORY)
   const [activeTab, setActiveTab] = useState('All')
   const [query, setQuery] = useState('')
@@ -49,43 +57,43 @@ export default function HistoryPage({
   })
 
   return (
-    <main className="homepage history-page" aria-label="Prediction History">
+    <main className="homepage history-page" aria-label={t('historyTitle')}>
       <TopHeader
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={onToggleSidebar}
         onBack={onBack}
         titleIconSrc={historyHeaderIcon}
-        title="History"
-        subtitle="Your past predictions and recommendations."
+        title={t('historyTitle')}
+        subtitle={t('historySub')}
         showSearch={false}
       />
 
-      <section className="history-workspace" aria-label="Prediction records">
+      <section className="history-workspace" aria-label={t('historyTitle')}>
         <article className="dash-card history-table-card">
           <div className="history-toolbar">
-            <div className="history-tabs" role="tablist" aria-label="Filter by type">
+            <div className="history-tabs" role="tablist" aria-label={t('colType')}>
               {FILTER_TABS.map((tab) => {
-                const isActive = activeTab === tab
+                const isActive = activeTab === tab.id
                 return (
                   <button
-                    key={tab}
+                    key={tab.id}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
                     className={`history-tab ${isActive ? 'history-tab--active' : ''}`}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => setActiveTab(tab.id)}
                   >
-                    {tab}
+                    {t(tab.labelKey)}
                   </button>
                 )
               })}
             </div>
 
-            <label className="history-search" aria-label="Search history">
+            <label className="history-search" aria-label={t('historySearchPlaceholder')}>
               <SearchIcon size={15} />
               <input
                 type="search"
-                placeholder="Search crop, result, district..."
+                placeholder={t('historySearchPlaceholder')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -95,18 +103,18 @@ export default function HistoryPage({
           <div className="history-table-scroll">
             {filtered.length === 0 ? (
               <div className="history-empty">
-                <p>No records found.</p>
+                <p>{t('noRecords')}</p>
               </div>
             ) : (
               <table className="predictions-table history-table">
                 <thead>
                   <tr>
-                    <th>Crop</th>
-                    <th>Type</th>
-                    <th>Result</th>
-                    <th>Confidence</th>
-                    <th>District</th>
-                    <th>Date</th>
+                    <th>{t('colCrop')}</th>
+                    <th>{t('colType')}</th>
+                    <th>{t('colResult')}</th>
+                    <th>{t('colConfidence')}</th>
+                    <th>{t('colDistrict')}</th>
+                    <th>{t('colDate')}</th>
                     <th aria-label="Actions" />
                   </tr>
                 </thead>
@@ -119,7 +127,7 @@ export default function HistoryPage({
                         <td>
                           <span className={`task-pill task-pill--${task.tone}`}>
                             <img src={task.icon} alt="" className="task-pill__icon-img" />
-                            <span>{row.task}</span>
+                            <span>{t(task.labelKey)}</span>
                           </span>
                         </td>
                         <td className="cell-bold">{row.result}</td>
@@ -134,7 +142,7 @@ export default function HistoryPage({
                             className="history-row-btn"
                             onClick={() => onSelectNav?.(task.nav)}
                           >
-                            Open
+                            {t('openBtn')}
                           </button>
                           <button
                             type="button"
@@ -143,7 +151,7 @@ export default function HistoryPage({
                               setRecords((prev) => prev.filter((r) => r.id !== row.id))
                             }
                           >
-                            Delete
+                            {t('deleteBtn')}
                           </button>
                         </td>
                       </tr>

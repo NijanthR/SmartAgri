@@ -4,6 +4,7 @@ import diseaseIcon from '../../assets/model-disease-icon.png'
 import pestIcon from '../../assets/model-pest-icon.png'
 import yieldIcon from '../../assets/model-yield-icon.png'
 import cropIcon from '../../assets/model-crop-icon.png'
+import { useLanguage } from '../../config/useLanguage'
 
 const PREDICTIONS = [
   {
@@ -58,6 +59,8 @@ const PREDICTIONS = [
 ]
 
 export default function RecentPredictionsCard({ onViewAll }) {
+  const { t } = useLanguage()
+
   return (
     <article className="dash-card">
       <div className="dash-card__header dash-card__header--between">
@@ -65,10 +68,10 @@ export default function RecentPredictionsCard({ onViewAll }) {
           <span className="dash-card__header-icon dash-card__header-icon--green">
             <ClockIcon size={20} />
           </span>
-          <h3 className="dash-card__title">Recent Predictions</h3>
+          <h3 className="dash-card__title">{t('recentPredTitle')}</h3>
         </div>
         <button type="button" className="text-link-btn" onClick={onViewAll}>
-          <span>View All</span>
+          <span>{t('viewAll')}</span>
           <ArrowRightIcon size={14} />
         </button>
       </div>
@@ -77,11 +80,11 @@ export default function RecentPredictionsCard({ onViewAll }) {
         <table className="predictions-table">
           <thead>
             <tr>
-              <th>Crop</th>
-              <th>Task</th>
-              <th>Result</th>
-              <th>Confidence</th>
-              <th>Date</th>
+              <th>{t('colCrop')}</th>
+              <th>{t('colTask')}</th>
+              <th>{t('colResult')}</th>
+              <th>{t('colConfidence')}</th>
+              <th>{t('colDate')}</th>
             </tr>
           </thead>
           <tbody>

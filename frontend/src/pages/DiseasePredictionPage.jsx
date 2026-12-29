@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import TopHeader from '../components/TopHeader'
+import { useLanguage } from '../config/useLanguage'
 import {
   BarChartIcon,
   CheckCircleSolidIcon,
@@ -184,6 +185,7 @@ const DISEASE_EXAMPLES = [
 ]
 
 export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, onBack }) {
+  const { t } = useLanguage()
   const fileInputRef = useRef(null)
   const [selectedExampleId, setSelectedExampleId] = useState('brown-spot')
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null)
@@ -254,8 +256,8 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
         onToggleSidebar={onToggleSidebar}
         onBack={onBack}
         titleIconSrc={diseaseHeaderIcon}
-        title="Disease Prediction"
-        subtitle="Identify crop diseases from leaf images and get treatment recommendations."
+        title={t('diseasePageTitle')}
+        subtitle={t('diseasePageSub')}
         showSearch={false}
       />
 
@@ -295,11 +297,9 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             <span className="pest-dropzone__icon">
               <CloudUploadIcon size={52} />
             </span>
-            <h2 className="pest-dropzone__title">Upload Leaf Image</h2>
-            <p className="pest-dropzone__hint">
-              Drag and drop an image or click to browse
-            </p>
-            <p className="pest-dropzone__subhint">(JPG, JPEG, PNG – Max 10 MB)</p>
+            <h2 className="pest-dropzone__title">{t('uploadLeafTitle')}</h2>
+            <p className="pest-dropzone__hint">{t('uploadDropHint')}</p>
+            <p className="pest-dropzone__subhint">{t('uploadFormatHint')}</p>
 
             <button
               type="button"
@@ -310,7 +310,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
               }}
             >
               <ImageFrameIcon size={17} />
-              <span>Choose Image</span>
+              <span>{t('chooseImage')}</span>
             </button>
 
             {uploadedFileName && (
@@ -331,7 +331,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
               <span className="pest-examples__icon">
                 <ImageFrameIcon size={18} />
               </span>
-              <h3 className="pest-examples__title">Example Images</h3>
+              <h3 className="pest-examples__title">{t('exampleImages')}</h3>
             </div>
             <div className="pest-examples__list">
               {DISEASE_EXAMPLES.map((item) => {
@@ -372,7 +372,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                   <div className="pest-result__info">
                     <span className="pest-result__badge">
                       <CheckCircleSolidIcon size={15} />
-                      <span>Prediction Result</span>
+                      <span>{t('predictionResult')}</span>
                     </span>
 
                     <h2 className="pest-result__name">{activeDisease.label}</h2>
@@ -380,7 +380,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                     <div className="pest-result__confidence">
                       <ShieldCheckIcon size={16} />
                       <span>
-                        Confidence: <strong>{activeDisease.confidence}</strong>
+                        {t('confidenceLabel')} <strong>{activeDisease.confidence}</strong>
                       </span>
                     </div>
                   </div>
@@ -389,21 +389,21 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                     <div className="pest-meta-row">
                       <dt>
                         <LeafIcon size={15} />
-                        <span>Crop</span>
+                        <span>{t('cropLabel')}</span>
                       </dt>
                       <dd>{activeDisease.crop}</dd>
                     </div>
                     <div className="pest-meta-row">
                       <dt>
                         <MicrobeIcon size={16} />
-                        <span>Disease Type</span>
+                        <span>{t('diseaseTypeLabel')}</span>
                       </dt>
                       <dd>{activeDisease.diseaseType}</dd>
                     </div>
                     <div className="pest-meta-row">
                       <dt>
                         <YieldBarsIcon size={15} />
-                        <span>Severity</span>
+                        <span>{t('severityLabel')}</span>
                       </dt>
                       <dd>
                         <span
@@ -421,7 +421,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                     <span className="disease-details-box__icon">
                       <MicrobeIcon size={17} />
                     </span>
-                    <h3 className="pest-details-box__title">Disease Details</h3>
+                    <h3 className="pest-details-box__title">{t('diseaseDetails')}</h3>
                   </div>
                   <p className="pest-details-box__desc">{activeDisease.details}</p>
                 </div>
@@ -435,7 +435,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
               <span className="pest-control-card__icon">
                 <ShieldCheckIcon size={20} />
               </span>
-              <h3 className="pest-control-card__title">Treatment / Control Measures</h3>
+              <h3 className="pest-control-card__title">{t('treatmentMeasures')}</h3>
             </div>
 
             <div className="disease-treatment-grid">
@@ -444,7 +444,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                   <SprayBottleIcon size={26} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Chemical Control</h4>
+                  <h4>{t('chemicalControl')}</h4>
                   <p>{activeDisease.treatments.chemical}</p>
                 </div>
               </div>
@@ -454,7 +454,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                   <LeafIcon size={25} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Cultural Control</h4>
+                  <h4>{t('culturalControl')}</h4>
                   <p>{activeDisease.treatments.cultural}</p>
                 </div>
               </div>
@@ -464,7 +464,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                   <PreventiveLeavesIcon size={26} />
                 </span>
                 <div className="control-method-card__body">
-                  <h4>Preventive Control</h4>
+                  <h4>{t('preventiveControl')}</h4>
                   <p>{activeDisease.treatments.preventive}</p>
                 </div>
               </div>
@@ -481,7 +481,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             <span className="disease-info-card__icon">
               <SearchIcon size={17} />
             </span>
-            <h3>Key Symptoms</h3>
+            <h3>{t('keySymptoms')}</h3>
           </div>
 
           <ul className="disease-bullet-list">
@@ -500,7 +500,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             <span className="disease-info-card__icon">
               <ThermometerIcon size={18} />
             </span>
-            <h3>Favourable Conditions</h3>
+            <h3>{t('favourableConditions')}</h3>
           </div>
 
           <ul className="disease-cond-list">
@@ -531,7 +531,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             <span className="disease-info-card__icon">
               <BarChartIcon size={18} />
             </span>
-            <h3>Impact</h3>
+            <h3>{t('impactTitle')}</h3>
           </div>
 
           <ul className="disease-check-list">
@@ -552,7 +552,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             <span className="disease-info-card__icon">
               <HandSproutIcon size={19} />
             </span>
-            <h3>Prevention Tips</h3>
+            <h3>{t('preventionTips')}</h3>
           </div>
 
           <ul className="disease-check-list">

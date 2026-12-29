@@ -7,35 +7,37 @@ import {
   SproutIcon,
 } from '../Icons'
 import { backgroundImages } from '../../config/backgrounds'
+import { useLanguage } from '../../config/useLanguage'
 
 const TOOLS = [
   {
     id: 'disease',
-    title: 'Disease\nPrediction',
+    titleKey: 'toolDisease',
     icon: LeafIcon,
     tone: 'green',
   },
   {
     id: 'pest',
-    title: 'Pest\nDetection',
+    titleKey: 'toolPest',
     icon: BugIcon,
     tone: 'red',
   },
   {
     id: 'yield',
-    title: 'Yield\nPrediction',
+    titleKey: 'toolYield',
     icon: BarChartIcon,
     tone: 'blue',
   },
   {
     id: 'crop',
-    title: 'Crop\nRecommendation',
+    titleKey: 'toolCrop',
     icon: SproutIcon,
     tone: 'amber',
   },
 ]
 
 export default function QuickAiTools({ onSelectTool }) {
+  const { t } = useLanguage()
   // Ignore the click that ends a text selection so users can select card text.
   const handleActivate = (toolId) => {
     const selection = window.getSelection?.()
@@ -44,17 +46,14 @@ export default function QuickAiTools({ onSelectTool }) {
   }
 
   return (
-    <section className="quick-tools" aria-label="Quick AI Tools">
+    <section className="quick-tools" aria-label={t('quickToolsTitle')}>
       <div className="section-heading">
         <span className="section-heading__icon">
           <BoltIcon size={24} />
         </span>
-        <h3>Quick AI Tools</h3>
+        <h3>{t('quickToolsTitle')}</h3>
         <span className="section-heading__divider" aria-hidden="true" />
-        <p className="section-heading__sub">
-          Access key AI features for crop health, pest control, yield estimation, and
-          crop planning.
-        </p>
+        <p className="section-heading__sub">{t('quickToolsSub')}</p>
       </div>
 
       <div className="quick-tools__grid">
@@ -91,7 +90,7 @@ export default function QuickAiTools({ onSelectTool }) {
                   <span className="tool-card__divider" aria-hidden="true" />
                 </>
               )}
-              <span className="tool-card__title">{tool.title}</span>
+              <span className="tool-card__title">{t(tool.titleKey)}</span>
               <span className="tool-card__arrow" aria-hidden="true">
                 <ArrowRightIcon size={15} />
               </span>

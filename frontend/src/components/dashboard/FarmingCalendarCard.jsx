@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { CalendarIcon } from '../Icons'
 import { backgroundImages } from '../../config/backgrounds'
+import {
+  loadSavedCalendarNotes,
+  saveCalendarNotes,
+  toDateKey,
+} from '../../config/calendarNotes'
+import { useLanguage } from '../../config/useLanguage'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH_NAMES = [
@@ -8,35 +14,19 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-const STORAGE_KEY = 'smartagri_calendar_notes_v1'
-
-function toDateKey(year, month, day) {
-  const m = String(month + 1).padStart(2, '0')
-  const d = String(day).padStart(2, '0')
-  return `${year}-${m}-${d}`
-}
-
 function formatReadableDate(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number)
   return `${MONTH_NAMES[m - 1]} ${d}, ${y}`
 }
 
-function loadSavedNotes() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
-}
-
 export default function FarmingCalendarCard() {
+  const { t } = useLanguage()
   const [today] = useState(() => new Date())
   const todayKey = toDateKey(today.getFullYear(), today.getMonth(), today.getDate())
 
   const [viewYear, setViewYear] = useState(() => today.getFullYear())
   const [viewMonth, setViewMonth] = useState(() => today.getMonth())
-  const [notes, setNotes] = useState(loadSavedNotes)
+  const [notes, setNotes] = useState(loadSavedCalendarNotes)
   const [activeDateKey, setActiveDateKey] = useState(null)
   const [draftNote, setDraftNote] = useState('')
 
@@ -56,11 +46,7 @@ export default function FarmingCalendarCard() {
 
   const persistNotes = (nextNotes) => {
     setNotes(nextNotes)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextNotes))
-    } catch {
-      // Ignore storage quota errors
-    }
+    saveCalendarNotes(nextNotes)
   }
 
   const handlePrevMonth = () => {
@@ -127,8 +113,8 @@ export default function FarmingCalendarCard() {
             <CalendarIcon size={22} />
           </span>
           <div>
-            <h3 className="dash-card__title">Farming Calendar</h3>
-            <p className="dash-card__subtitle">Click any date to add notes</p>
+            <h3 className="dash-card__title">{t('calendarTitle')}</h3>
+            <p className="dash-card__subtitle">{t('calendarSub')}</p>
           </div>
         </div>
       </div>
@@ -226,7 +212,7 @@ export default function FarmingCalendarCard() {
           <textarea
             className="cal-note-modal__input"
             rows={3}
-            placeholder="Write a farming note (e.g., irrigate paddy, apply urea)..."
+            placeholder={t('notePlaceholder')}
             value={draftNote}
             onChange={(e) => setDraftNote(e.target.value)}
             onKeyDown={(e) => {
@@ -248,7 +234,7 @@ export default function FarmingCalendarCard() {
                 className="cal-note-btn cal-note-btn--delete"
                 onClick={handleDeleteNote}
               >
-                Delete
+                {t('deleteBtn')}
               </button>
             )}
             <div className="cal-note-modal__right-actions">
@@ -257,14 +243,14 @@ export default function FarmingCalendarCard() {
                 className="cal-note-btn cal-note-btn--cancel"
                 onClick={handleCloseEditor}
               >
-                Cancel
+                {t('cancelBtn')}
               </button>
               <button
                 type="button"
                 className="cal-note-btn cal-note-btn--save"
                 onClick={handleSaveNote}
               >
-                Save Note
+                {t('saveNoteBtn')}
               </button>
             </div>
           </div>

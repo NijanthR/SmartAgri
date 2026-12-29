@@ -2,6 +2,7 @@ import { useState } from 'react'
 import TopHeader from '../components/TopHeader'
 import CustomSelect from '../components/CustomSelect'
 import { TAMIL_NADU_DISTRICTS } from '../config/districts'
+import { useLanguage } from '../config/useLanguage'
 import {
   AgentIcon,
   BellIcon,
@@ -27,12 +28,6 @@ const DEFAULT_SETTINGS = {
 
 const SOIL_TYPES = ['Loamy', 'Clayey', 'Sandy Loam', 'Red Loam', 'Alluvial']
 const LANGUAGES = ['English', 'தமிழ் (Tamil)']
-
-const ALERT_OPTIONS = [
-  { key: 'alertsDiseasePest', label: 'Disease & pest alerts', hint: 'Warn me about outbreaks near my farm.' },
-  { key: 'alertsWeather', label: 'Weather alerts', hint: 'Heavy rain, humidity and dry spells.' },
-  { key: 'alertsCalendar', label: 'Calendar reminders', hint: 'Remind me about my saved farming notes.' },
-]
 
 function loadSavedSettings() {
   try {
@@ -67,15 +62,19 @@ export default function SettingsPage({
   onThemeChange,
   district = 'Erode',
   onDistrictChange,
+  language = 'English',
+  onLanguageChange,
 }) {
+  const { t } = useLanguage()
   const [settings, setSettings] = useState(() => ({
     ...loadSavedSettings(),
     district,
+    language,
   }))
   const [saved, setSaved] = useState(false)
 
   const persist = (next) => {
-    const merged = { ...next, theme }
+    const merged = { ...next, theme, language: next.language || language }
     setSettings(merged)
     try {
       window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(merged))
@@ -84,6 +83,9 @@ export default function SettingsPage({
     }
     if (merged.district) {
       onDistrictChange?.(merged.district)
+    }
+    if (merged.language) {
+      onLanguageChange?.(merged.language)
     }
     setSaved(true)
   }
@@ -102,6 +104,9 @@ export default function SettingsPage({
     if (field === 'district') {
       onDistrictChange?.(val)
     }
+    if (field === 'language') {
+      onLanguageChange?.(val)
+    }
     setSaved(false)
   }
 
@@ -117,29 +122,35 @@ export default function SettingsPage({
     persist(settings)
   }
 
+  const alertItems = [
+    { key: 'alertsDiseasePest', label: t('alertDiseasePest'), hint: t('alertDiseasePestHint') },
+    { key: 'alertsWeather', label: t('alertWeather'), hint: t('alertWeatherHint') },
+    { key: 'alertsCalendar', label: t('alertCalendar'), hint: t('alertCalendarHint') },
+  ]
+
   return (
-    <main className="homepage settings-page" aria-label="Settings">
+    <main className="homepage settings-page" aria-label={t('settingsTitle')}>
       <TopHeader
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={onToggleSidebar}
         onBack={onBack}
         titleIconSrc={settingsHeaderIcon}
-        title="Settings"
-        subtitle="Your profile, theme and farm alerts."
+        title={t('settingsTitle')}
+        subtitle={t('settingsSub')}
         showSearch={false}
       />
 
-      <section className="settings-workspace" aria-label="Settings">
+      <section className="settings-workspace" aria-label={t('settingsTitle')}>
         <form className="dash-card settings-profile-card" onSubmit={handleSubmit}>
           <div className="yield-section-banner">
             <span className="yield-section-banner__icon">
               <AgentIcon size={18} />
             </span>
-            <h2>Profile &amp; Farm Defaults</h2>
+            <h2>{t('profileDefaultsTitle')}</h2>
           </div>
 
           <label className="yield-field">
-            <span className="yield-field__label">Full Name</span>
+            <span className="yield-field__label">{t('fullName')}</span>
             <div className="yield-input-wrap">
               <input
                 type="text"
@@ -153,14 +164,14 @@ export default function SettingsPage({
 
           <div className="yield-grid-2">
             <SelectField
-              label="District"
+              label={t('districtLabel')}
               value={settings.district}
               onChange={handleSelectChange('district')}
               options={TAMIL_NADU_DISTRICTS}
               icon={<MapPinIcon size={15} />}
             />
             <label className="yield-field">
-              <span className="yield-field__label">Farm Area (ha)</span>
+              <span className="yield-field__label">{t('farmAreaLabel')}</span>
               <div className="yield-input-wrap">
                 <input
                   type="number"
@@ -173,13 +184,13 @@ export default function SettingsPage({
               </div>
             </label>
             <SelectField
-              label="Soil Type"
+              label={t('soilTypeLabel')}
               value={settings.soilType}
               onChange={handleSelectChange('soilType')}
               options={SOIL_TYPES}
             />
             <SelectField
-              label="Language"
+              label={t('languageLabel')}
               value={settings.language}
               onChange={handleSelectChange('language')}
               options={LANGUAGES}
@@ -191,13 +202,13 @@ export default function SettingsPage({
               {saved && (
                 <span className="settings-saved-pill" role="status">
                   <CheckCircleSolidIcon size={14} />
-                  <span>Saved</span>
+                  <span>{t('savedPill')}</span>
                 </span>
               )}
             </div>
             <div className="settings-actions__buttons">
               <button type="submit" className="settings-save-btn">
-                Save Settings
+                {t('saveSettingsBtn')}
               </button>
             </div>
           </div>
@@ -209,10 +220,10 @@ export default function SettingsPage({
               <span className="yield-section-banner__icon">
                 <LayersIcon size={18} />
               </span>
-              <h2>Appearance</h2>
+              <h2>{t('appearanceTitle')}</h2>
             </div>
 
-            <div className="settings-theme-grid" role="radiogroup" aria-label="App color mode">
+            <div className="settings-theme-grid" role="radiogroup" aria-label={t('appearanceTitle')}>
               <button
                 type="button"
                 role="radio"
@@ -222,8 +233,8 @@ export default function SettingsPage({
               >
                 <span className="settings-theme-swatch settings-theme-swatch--light" aria-hidden="true" />
                 <span className="settings-theme-option__meta">
-                  <strong>Light Mode</strong>
-                  <span>Clean white background</span>
+                  <strong>{t('lightMode')}</strong>
+                  <span>{t('lightModeSub')}</span>
                 </span>
               </button>
 
@@ -236,8 +247,8 @@ export default function SettingsPage({
               >
                 <span className="settings-theme-swatch settings-theme-swatch--dark" aria-hidden="true" />
                 <span className="settings-theme-option__meta">
-                  <strong>Dark Mode</strong>
-                  <span>Forest green gradient</span>
+                  <strong>{t('darkMode')}</strong>
+                  <span>{t('darkModeSub')}</span>
                 </span>
               </button>
             </div>
@@ -248,11 +259,11 @@ export default function SettingsPage({
               <span className="yield-section-banner__icon">
                 <BellIcon size={18} />
               </span>
-              <h2>Notifications</h2>
+              <h2>{t('notificationsTitle')}</h2>
             </div>
 
             <div className="settings-toggle-list">
-              {ALERT_OPTIONS.map((opt) => (
+              {alertItems.map((opt) => (
                 <div className="settings-toggle-row" key={opt.key}>
                   <div className="settings-toggle-row__text">
                     <strong>{opt.label}</strong>

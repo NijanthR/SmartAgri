@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import TopHeader from '../components/TopHeader'
+import CustomSelect from '../components/CustomSelect'
 import {
   CalendarOutlineIcon,
   CheckIcon,
-  ChevronDownIcon,
   CloudRainIcon,
   DropletIcon,
   FlaskIcon,
@@ -21,6 +21,7 @@ import cropRiceImg from '../assets/crop-rice.jpg'
 import cropGroundnutImg from '../assets/crop-groundnut.jpg'
 import cropMaizeImg from '../assets/crop-maize.jpg'
 import { TAMIL_NADU_DISTRICTS } from '../config/districts'
+import { useLanguage } from '../config/useLanguage'
 
 const DISTRICTS = TAMIL_NADU_DISTRICTS
 
@@ -151,6 +152,7 @@ export default function CropRecommendationPage({
   onToggleSidebar,
   onBack,
 }) {
+  const { t } = useLanguage()
   const [form, setForm] = useState(INITIAL_FORM)
   const [result, setResult] = useState(() => buildRecommendations(INITIAL_FORM))
 
@@ -173,15 +175,15 @@ export default function CropRecommendationPage({
         onToggleSidebar={onToggleSidebar}
         onBack={onBack}
         titleIconSrc={cropHeaderIcon}
-        title="Crop Recommendation"
-        subtitle="Get the most suitable crops for your land and season."
+        title={t('cropRecTitle')}
+        subtitle={t('cropRecSub')}
         showSearch={false}
       />
 
       {/* Middle 2-column layout: Field Information form on left, Recommended Crops on right */}
       <section
         className="crop-rec-layout"
-        aria-label="Field parameters and recommended crops"
+        aria-label={t('cropRecTitle')}
       >
         {/* Left Card: Field Information */}
         <form className="dash-card crop-form-card" onSubmit={handleSubmit}>
@@ -189,87 +191,51 @@ export default function CropRecommendationPage({
             <span className="yield-section-banner__icon">
               <LayersIcon size={20} />
             </span>
-            <h2>Field Information</h2>
+            <h2>{t('fieldInfoTitle')}</h2>
           </div>
 
           <div className="yield-grid-2">
-            <label className="yield-field">
+            <div className="yield-field">
               <span className="yield-field__label">
-                District <span className="yield-req">*</span>
+                {t('districtLabel')} <span className="yield-req">*</span>
               </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <MapPinIcon size={15} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.district}
-                  onChange={(e) => updateField('district', e.target.value)}
-                >
-                  {DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
+              <CustomSelect
+                value={form.district}
+                onChange={(val) => updateField('district', val)}
+                options={DISTRICTS}
+                icon={<MapPinIcon size={15} />}
+                ariaLabel={t('districtLabel')}
+              />
+            </div>
+
+            <div className="yield-field">
+              <span className="yield-field__label">
+                {t('seasonLabel')} <span className="yield-req">*</span>
+              </span>
+              <CustomSelect
+                value={form.season}
+                onChange={(val) => updateField('season', val)}
+                options={SEASONS}
+                icon={<CalendarOutlineIcon size={15} />}
+                ariaLabel={t('seasonLabel')}
+              />
+            </div>
+
+            <div className="yield-field">
+              <span className="yield-field__label">
+                {t('soilTypeLabel')} <span className="yield-req">*</span>
+              </span>
+              <CustomSelect
+                value={form.soilType}
+                onChange={(val) => updateField('soilType', val)}
+                options={SOIL_TYPES}
+                icon={<SoilMoundIcon size={16} />}
+                ariaLabel={t('soilTypeLabel')}
+              />
+            </div>
 
             <label className="yield-field">
-              <span className="yield-field__label">
-                Season <span className="yield-req">*</span>
-              </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <CalendarOutlineIcon size={15} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.season}
-                  onChange={(e) => updateField('season', e.target.value)}
-                >
-                  {SEASONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
-
-            <label className="yield-field">
-              <span className="yield-field__label">
-                Soil Type <span className="yield-req">*</span>
-              </span>
-              <div className="yield-input-wrap yield-input-wrap--select">
-                <span className="yield-input__icon">
-                  <SoilMoundIcon size={16} />
-                </span>
-                <select
-                  className="yield-select"
-                  value={form.soilType}
-                  onChange={(e) => updateField('soilType', e.target.value)}
-                >
-                  {SOIL_TYPES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-                <span className="yield-select__chevron" aria-hidden="true">
-                  <ChevronDownIcon size={14} />
-                </span>
-              </div>
-            </label>
-
-            <label className="yield-field">
-              <span className="yield-field__label">Soil pH</span>
+              <span className="yield-field__label">{t('soilPhLabel')}</span>
               <div className="yield-input-wrap">
                 <span className="yield-input__icon">
                   <FlaskIcon size={15} />
@@ -342,7 +308,7 @@ export default function CropRecommendationPage({
 
           <div className="yield-grid-2">
             <label className="yield-field">
-              <span className="yield-field__label">Annual Rainfall (mm)</span>
+              <span className="yield-field__label">{t('annualRainfallLabel')}</span>
               <div className="yield-input-wrap">
                 <span className="yield-input__icon">
                   <CloudRainIcon size={16} />
@@ -359,7 +325,7 @@ export default function CropRecommendationPage({
             </label>
 
             <label className="yield-field">
-              <span className="yield-field__label">Temperature (°C)</span>
+              <span className="yield-field__label">{t('avgTempLabel')}</span>
               <div className="yield-input-wrap">
                 <span className="yield-input__icon">
                   <ThermometerIcon size={16} />
@@ -377,7 +343,7 @@ export default function CropRecommendationPage({
 
           <button type="submit" className="yield-submit-btn">
             <LeafIcon size={19} />
-            <span>Get Recommendations</span>
+            <span>{t('getRecommendationsBtn')}</span>
           </button>
         </form>
 
@@ -385,7 +351,7 @@ export default function CropRecommendationPage({
         <article className="dash-card crop-results-card">
           <div className="yield-section-banner">
             <SolidLeafIcon size={21} />
-            <h2>Recommended Crops</h2>
+            <h2>{t('recommendedCropsTitle')}</h2>
           </div>
 
           <div className="rec-crop-list">
@@ -404,7 +370,7 @@ export default function CropRecommendationPage({
 
                     <span className="rec-crop-suitability">
                       <CheckIcon size={14} />
-                      <span>Suitability: {crop.suitability}%</span>
+                      <span>{t('suitabilityLabel')} {crop.suitability}%</span>
                     </span>
                   </div>
 
@@ -419,16 +385,16 @@ export default function CropRecommendationPage({
       {/* Bottom full-width strip: Recommendation Summary */}
       <section
         className="dash-card crop-summary-card"
-        aria-label="Recommendation Summary"
+        aria-label={t('recommendationSummary').replace('\n', ' ')}
       >
         <div className="crop-summary__brand">
           <span className="crop-summary__brand-icon">
             <SolidBarsIcon size={24} />
           </span>
           <h3>
-            Recommendation
+            {t('recommendationSummary').split('\n')[0]}
             <br />
-            Summary
+            {t('recommendationSummary').split('\n')[1] || ''}
           </h3>
         </div>
 
@@ -438,7 +404,7 @@ export default function CropRecommendationPage({
               <SproutIcon size={20} />
             </span>
             <div>
-              <h4>Top Crop</h4>
+              <h4>{t('topCropLabel')}</h4>
               <p>
                 {topCrop.name} ({topCrop.suitability}%)
               </p>
@@ -450,7 +416,7 @@ export default function CropRecommendationPage({
               <LayersIcon size={20} />
             </span>
             <div>
-              <h4>Soil Type</h4>
+              <h4>{t('soilTypeLabel')}</h4>
               <p>{summaryForm.soilType}</p>
             </div>
           </div>
@@ -460,7 +426,7 @@ export default function CropRecommendationPage({
               <DropletIcon size={20} />
             </span>
             <div>
-              <h4>Rainfall</h4>
+              <h4>{t('rainfall')}</h4>
               <p>{summaryForm.rainfall} mm</p>
             </div>
           </div>
@@ -470,7 +436,7 @@ export default function CropRecommendationPage({
               <ThermometerIcon size={20} />
             </span>
             <div>
-              <h4>Temperature</h4>
+              <h4>{t('temperatureLabel')}</h4>
               <p>{summaryForm.temperature} °C</p>
             </div>
           </div>
@@ -480,7 +446,7 @@ export default function CropRecommendationPage({
               <FlaskIcon size={19} />
             </span>
             <div>
-              <h4>Soil pH</h4>
+              <h4>{t('soilPhLabel')}</h4>
               <p>{summaryForm.soilPh}</p>
             </div>
           </div>
@@ -490,7 +456,7 @@ export default function CropRecommendationPage({
               <LeafIcon size={20} />
             </span>
             <div>
-              <h4>Season</h4>
+              <h4>{t('seasonLabel')}</h4>
               <p>{summaryForm.season}</p>
             </div>
           </div>

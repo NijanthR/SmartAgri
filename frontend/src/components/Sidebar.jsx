@@ -1,4 +1,5 @@
 import appLogo from '../assets/app-logo.png'
+import { useLanguage } from '../config/useLanguage'
 import dashboardIcon from '../assets/nav-dashboard-icon.png'
 import diseaseIcon from '../assets/model-disease-icon.png'
 import pestIcon from '../assets/model-pest-icon.png'
@@ -9,19 +10,20 @@ import settingsIcon from '../assets/nav-settings-icon.png'
 import { backgroundImages } from '../config/backgrounds'
 
 const PRIMARY_NAV = [
-  { id: 'dashboard', label: 'Dashboard', iconSrc: dashboardIcon },
-  { id: 'disease', label: 'Disease Prediction', iconSrc: diseaseIcon },
-  { id: 'pest', label: 'Pest Detection', iconSrc: pestIcon },
-  { id: 'yield', label: 'Yield Prediction', iconSrc: yieldIcon },
-  { id: 'crop', label: 'Crop Recommendation', iconSrc: cropIcon },
+  { id: 'dashboard', labelKey: 'navDashboard', iconSrc: dashboardIcon },
+  { id: 'disease', labelKey: 'navDisease', iconSrc: diseaseIcon },
+  { id: 'pest', labelKey: 'navPest', iconSrc: pestIcon },
+  { id: 'yield', labelKey: 'navYield', iconSrc: yieldIcon },
+  { id: 'crop', labelKey: 'navCrop', iconSrc: cropIcon },
 ]
 
 const SECONDARY_NAV = [
-  { id: 'history', label: 'History', iconSrc: historyIcon },
-  { id: 'settings', label: 'Settings', iconSrc: settingsIcon },
+  { id: 'history', labelKey: 'navHistory', iconSrc: historyIcon },
+  { id: 'settings', labelKey: 'navSettings', iconSrc: settingsIcon },
 ]
 
 export default function Sidebar({ isOpen, activeNav, onSelectNav }) {
+  const { t } = useLanguage()
   const sidebarBgStyle = backgroundImages.sidebar
     ? { backgroundImage: `url(${backgroundImages.sidebar})` }
     : undefined
@@ -43,8 +45,8 @@ export default function Sidebar({ isOpen, activeNav, onSelectNav }) {
             <img src={appLogo} alt="SmartAgri AI logo" className="sidebar__logo-img" />
           </div>
           <div className="sidebar__brand-text">
-            <span className="sidebar__brand-name">SmartAgri AI</span>
-            <span className="sidebar__brand-sub">Intelligent Agriculture Platform</span>
+            <span className="sidebar__brand-name">{t('brandName')}</span>
+            <span className="sidebar__brand-sub">{t('brandSub')}</span>
           </div>
         </div>
 
@@ -66,7 +68,7 @@ export default function Sidebar({ isOpen, activeNav, onSelectNav }) {
                       aria-hidden="true"
                       className="sidebar__item-icon"
                     />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </button>
                 </li>
               )
@@ -92,7 +94,7 @@ export default function Sidebar({ isOpen, activeNav, onSelectNav }) {
                       aria-hidden="true"
                       className="sidebar__item-icon"
                     />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </button>
                 </li>
               )
