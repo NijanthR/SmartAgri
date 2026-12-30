@@ -25,6 +25,12 @@ import {
 import yieldHeaderIcon from '../assets/model-yield-icon.png'
 import yieldBannerBg from '../assets/yield-banner-bg.jpg'
 import { TAMIL_NADU_DISTRICTS } from '../config/districts'
+import {
+  trCrop,
+  trDistrict,
+  trSeason,
+  trUnitText,
+} from '../config/tamilData'
 import { useLanguage } from '../config/useLanguage'
 
 const PRODUCTION_CROPS = [
@@ -138,7 +144,7 @@ export default function YieldPredictionPage({
   onBack,
   defaultDistrict = 'Erode',
 }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [form, setForm] = useState(() => ({
     crop: 'Rice',
     district: defaultDistrict,
@@ -148,13 +154,13 @@ export default function YieldPredictionPage({
   }))
   const [result, setResult] = useState(null)
   const [isPredicting, setIsPredicting] = useState(true)
-  const [apiError, setApiError] = useState('')
+  const [hasApiError, setHasApiError] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
     const timerId = window.setTimeout(() => {
       setIsPredicting(true)
-      setApiError('')
+      setHasApiError(false)
       requestProductionPrediction(form, controller.signal)
         .then((data) => {
           setResult(mapApiResult(data))
@@ -162,9 +168,7 @@ export default function YieldPredictionPage({
         })
         .catch((err) => {
           if (err?.name === 'AbortError') return
-          setApiError(
-            'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live CatBoost predictions.',
-          )
+          setHasApiError(true)
           setIsPredicting(false)
         })
     }, 150)
@@ -182,18 +186,22 @@ export default function YieldPredictionPage({
   const handleSubmit = async (e) => {
     e.preventDefault()
     setIsPredicting(true)
-    setApiError('')
+    setHasApiError(false)
     try {
       const data = await requestProductionPrediction(form)
       setResult(mapApiResult(data))
     } catch {
-      setApiError(
-        'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live CatBoost predictions.',
-      )
+      setHasApiError(true)
     } finally {
       setIsPredicting(false)
     }
   }
+
+  const apiError = hasApiError
+    ? lang === 'ta'
+      ? 'FastAPI சர்வரை (port 8000) இணைக்க முடியவில்லை. CatBoost கணிப்பிற்கு uvicorn இயக்கவும்.'
+      : 'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live CatBoost predictions.'
+    : ''
 
   const isAboveAvg = (result?.diffPct ?? 0) >= 0
   const absDiffText = result ? `${Math.abs(result.diffPct).toFixed(1)}%` : '0.0%'
@@ -229,6 +237,9 @@ export default function YieldPredictionPage({
                 value={form.crop}
                 onChange={(val) => updateField('crop', val)}
                 options={PRODUCTION_CROPS}
+                getOptionLabel={(v) => trCrop(v, lang)}
+                searchPlaceholder={lang === 'ta' ? 'தேடுக...' : 'Search...'}
+                emptyText={lang === 'ta' ? 'பொருத்தமில்லை' : 'No matches'}
                 icon={<LeafIcon size={15} />}
                 ariaLabel={t('cropLabel')}
               />
@@ -242,6 +253,9 @@ export default function YieldPredictionPage({
                 value={form.district}
                 onChange={(val) => updateField('district', val)}
                 options={DISTRICTS}
+                getOptionLabel={(v) => trDistrict(v, lang)}
+                searchPlaceholder={lang === 'ta' ? 'தேடுக...' : 'Search...'}
+                emptyText={lang === 'ta' ? 'பொருத்தமில்லை' : 'No matches'}
                 icon={<MapPinIcon size={15} />}
                 ariaLabel={t('districtLabel')}
               />
@@ -255,6 +269,7 @@ export default function YieldPredictionPage({
                 value={form.season}
                 onChange={(val) => updateField('season', val)}
                 options={SEASONS}
+                getOptionLabel={(v) => trSeason(v, lang)}
                 icon={<CalendarOutlineIcon size={15} />}
                 ariaLabel={t('seasonLabel')}
               />
@@ -321,10 +336,14 @@ export default function YieldPredictionPage({
           >
             <div className="yield-hero-banner__content">
               <span className="yield-hero-banner__eyebrow">
-                {t('estimatedYield')} • {result?.district || form.district}
+                {t('estimatedYield')} • {trDistrict(result?.district || form.district, lang)}
               </span>
               <div className="yield-hero-banner__value">
-                {result ? result.yieldDisplay : isPredicting ? t('predictingBtn') : '—'}
+                {result
+                  ? trUnitText(result.yieldDisplay, lang)
+                  : isPredicting
+                    ? t('predictingBtn')
+                    : '—'}
               </div>
               <div className="yield-hero-banner__confidence">
                 <ShieldCheckIcon size={15} />
@@ -344,7 +363,7 @@ export default function YieldPredictionPage({
               </span>
               <span className="yield-stat-card__label">{t('totalProduction')}</span>
               <strong className="yield-stat-card__value">
-                {result ? result.totalProductionDisplay : '—'}
+                {result ? trUnitText(result.totalProductionDisplay, lang) : '—'}
               </strong>
             </div>
 
@@ -387,7 +406,9 @@ export default function YieldPredictionPage({
               <strong>{t('insightTitle')}</strong>
               <p>
                 {result
-                  ? `In ${result.district}, predicted yield is ${isAboveAvg ? 'higher' : 'lower'} than the whole-year baseline (${result.districtAvgDisplay}) by ${absDiffText}.`
+                  ? lang === 'ta'
+                    ? `${trDistrict(result.district, lang)} மாவட்டத்தில், கணிக்கப்பட்ட மகசூல் முழு ஆண்டு சராசரியை (${trUnitText(result.districtAvgDisplay, lang)}) விட ${absDiffText} ${isAboveAvg ? 'அதிகம்' : 'குறைவு'}.`
+                    : `In ${result.district}, predicted yield is ${isAboveAvg ? 'higher' : 'lower'} than the whole-year baseline (${result.districtAvgDisplay}) by ${absDiffText}.`
                   : t('insightDefault')}
               </p>
             </div>
@@ -422,7 +443,7 @@ export default function YieldPredictionPage({
             </span>
             <div>
               <h4>{t('cropLabel')}</h4>
-              <p>{result?.crop || form.crop}</p>
+              <p>{trCrop(result?.crop || form.crop, lang)}</p>
             </div>
           </div>
 
@@ -448,7 +469,7 @@ export default function YieldPredictionPage({
               <h4>{t('rainfall')}</h4>
               <p>
                 {factors.optimalRain[0].toLocaleString('en-IN')} –{' '}
-                {factors.optimalRain[1].toLocaleString('en-IN')} mm
+                {factors.optimalRain[1].toLocaleString('en-IN')} {lang === 'ta' ? 'மி.மீ' : 'mm'}
                 <br />
                 {t('idealLabel')}
               </p>

@@ -120,6 +120,7 @@ function App() {
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={handleToggleSidebar}
         onBack={handleBackToDashboard}
+        defaultDistrict={district}
       />
     )
   } else if (activeNav === 'history') {

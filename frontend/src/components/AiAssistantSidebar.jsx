@@ -2,21 +2,39 @@ import { useEffect, useRef, useState } from 'react'
 import assistantIcon from '../assets/nav-assistant-icon.png'
 import { useLanguage } from '../config/useLanguage'
 
-const INITIAL_MESSAGES = [
-  {
-    id: 'welcome',
-    role: 'assistant',
-    text: "Hello Nijanth! 👋 I'm your SmartAgri AI Farm Expert. Ask me about crop diseases, pest control, NPK schedules, or attach a field photo / use voice input.",
-    time: 'Just now',
-  },
-]
+const INITIAL_MESSAGES_BY_LANG = {
+  en: [
+    {
+      id: 'welcome',
+      role: 'assistant',
+      text: "Hello Nijanth! 👋 I'm your SmartAgri AI Farm Expert. Ask me about crop diseases, pest control, NPK schedules, or attach a field photo / use voice input.",
+      time: 'Just now',
+    },
+  ],
+  ta: [
+    {
+      id: 'welcome',
+      role: 'assistant',
+      text: 'வணக்கம் நிஜாந்த்! 👋 நான் உங்கள் SmartAgri AI வேளாண் நிபுணர். பயிர் நோய்கள், பூச்சி கட்டுப்பாடு, உர அட்டவணை பற்றி கேட்கவும் அல்லது படம் / குரல் மூலம் கேள்வி கேட்கவும்.',
+      time: 'இப்போது',
+    },
+  ],
+}
 
-const QUICK_PROMPTS = [
-  'How to treat Rice Brown Spot?',
-  'Control Fall Armyworm in maize',
-  'Best NPK schedule for Paddy',
-  'Top Rabi crops for Tamil Nadu',
-]
+const QUICK_PROMPTS_BY_LANG = {
+  en: [
+    'How to treat Rice Brown Spot?',
+    'Control Fall Armyworm in maize',
+    'Best NPK schedule for Paddy',
+    'Top Rabi crops for Tamil Nadu',
+  ],
+  ta: [
+    'நெல் பழுப்பு புள்ளி நோய் சிகிச்சை?',
+    'சோளப் படைப்புழு கட்டுப்பாடு',
+    'நெல் பயிருக்கு சிறந்த NPK அளவு',
+    'தமிழ்நாட்டிற்கு சிறந்த ரபி பயிர்கள்',
+  ],
+}
 
 function formatFileSize(bytes) {
   if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes || 0} B`
@@ -24,10 +42,40 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function buildSmartAgriReply(query, attachments = []) {
+function buildSmartAgriReply(query, attachments = [], lang = 'en') {
   const q = query.toLowerCase()
   const hasImages = attachments.some((f) => f.isImage)
   const fileNames = attachments.map((f) => f.name).join(', ')
+
+  if (lang === 'ta') {
+    if (attachments.length > 0 && !q) {
+      if (hasImages) {
+        return `உங்கள் படம் (${fileNames}) பெறப்பட்டது. இலைகளில் மஞ்சள் வளையத்துடன் பழுப்புப் புள்ளிகள் இருந்தால் மான்கோசெப் (0.25%) தெளிக்கவும். பயிர் பெயர் மற்றும் அறிகுறிகளைப் பகிர்ந்தால் துல்லியமான தீர்வு தருகிறேன்!`
+      }
+      return `உங்கள் கோப்பு (${fileNames}) பெறப்பட்டது. மண் pH, NPK உர அளவு அல்லது பருவப் பயிர் குறித்து எதைச் சரிபார்க்க வேண்டும் எனக் கூறவும்.`
+    }
+
+    const prefix =
+      attachments.length > 0 ? `இணைக்கப்பட்ட கோப்பு (${fileNames}) பார்க்கப்பட்டது. ` : ''
+
+    if (q.includes('brown spot') || q.includes('disease') || q.includes('பழுப்பு') || q.includes('நோய்')) {
+      return `${prefix}நெல் பழுப்பு புள்ளி நோய்க்கு: மான்கோசெப் (0.25%) அல்லது கார்பென்டாசிம் (0.1%) தெளிக்கவும். சமச்சீர் பொட்டாஷ் உரமிட்டு நோயற்ற விதைகளை (CO 39, ADT 45) பயன்படுத்தவும்.`
+    }
+
+    if (q.includes('armyworm') || q.includes('pest') || q.includes('படைப்புழு') || q.includes('பூச்சி')) {
+      return `${prefix}படைப்புழு மற்றும் இலைப் பூச்சிகளுக்கு: ஏக்கருக்கு 5 இனக்கவர்ச்சிப் பொறி வைக்கவும்; எமாமெக்டின் பென்சோயேட் (0.4 கி/லி) அல்லது வேப்பங்கரைசல் குருத்தில் தெளிக்கவும்.`
+    }
+
+    if (q.includes('npk') || q.includes('உரம்') || q.includes('அட்டவணை') || q.includes('தழைச்சத்து')) {
+      return `${prefix}நெல் NPK பரிந்துரை (120:60:60 கிலோ/ஹெ): 100% மணிச்சத்து + 50% சாம்பல் + 25% தழைச்சத்தை அடியுரமாகவும், மீதி தழைச்சத்தை தூர்கட்டும் மற்றும் கதிர் உருவாகும் பருவத்திலும் பிரித்து இடவும்.`
+    }
+
+    if (q.includes('rabi') || q.includes('ரபி') || q.includes('பயிர்') || q.includes('தமிழ்நாடு')) {
+      return `${prefix}ஈரோடு / கோவை வண்டல் கலந்த மண்ணிற்கு (pH 6.5–7.2): நெல் (94%), நிலக்கடலை (89%), மக்காச்சோளம் (86%) சிறந்த மகசூல் தரும்.`
+    }
+
+    return `${prefix}உங்கள் பண்ணை விவரங்களின்படி, காலையில் பயிர்களைக் கண்காணித்து மண் pH 6.0–7.3 அளவில் பேணவும். நோய் கணிப்பு அல்லது பூச்சி கண்டறிதல் பக்கத்தில் இலைப் படத்தைப் பதிவேற்றி உடனடி பரிசோதனையும் செய்யலாம்!`
+  }
 
   if (attachments.length > 0 && !q) {
     if (hasImages) {
@@ -101,13 +149,18 @@ function formatCurrentTime() {
 }
 
 export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
-  const { t } = useLanguage()
-  const [messages, setMessages] = useState(INITIAL_MESSAGES)
+  const { lang, t } = useLanguage()
+  const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [selectedFiles, setSelectedFiles] = useState([])
   const [isListening, setIsListening] = useState(false)
   const [voiceNotice, setVoiceNotice] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+
+  const welcomeMessage =
+    (INITIAL_MESSAGES_BY_LANG[lang] || INITIAL_MESSAGES_BY_LANG.en)[0]
+  const displayMessages = [welcomeMessage, ...messages]
+  const quickPrompts = QUICK_PROMPTS_BY_LANG[lang] || QUICK_PROMPTS_BY_LANG.en
 
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
@@ -387,7 +440,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
       const botMsg = {
         id: `bot-${Date.now()}`,
         role: 'assistant',
-        text: buildSmartAgriReply(trimmed, attachmentsToSend),
+        text: buildSmartAgriReply(trimmed, attachmentsToSend, lang),
         time: formatCurrentTime(),
       }
       setMessages((prev) => [...prev, botMsg])
@@ -411,7 +464,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
     setIsTyping(false)
     setSelectedFiles([])
     setVoiceNotice('')
-    setMessages(INITIAL_MESSAGES)
+    setMessages([])
   }
 
   const canSend = (Boolean(inputValue.trim()) || selectedFiles.length > 0) && !isTyping
@@ -518,7 +571,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
 
         {/* Quick suggested prompt chips */}
         <div className="ai-chat-prompts" aria-label="Suggested farming questions">
-          {QUICK_PROMPTS.map((prompt) => (
+          {quickPrompts.map((prompt) => (
             <button
               key={prompt}
               type="button"
@@ -532,7 +585,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
 
         {/* Messages stream */}
         <div className="ai-chat-messages" role="log" aria-live="polite">
-          {messages.map((msg) => {
+          {displayMessages.map((msg) => {
             const isUser = msg.role === 'user'
             const hasAttachments = Array.isArray(msg.attachments) && msg.attachments.length > 0
             return (

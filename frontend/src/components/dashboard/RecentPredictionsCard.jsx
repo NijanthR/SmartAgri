@@ -4,7 +4,15 @@ import diseaseIcon from '../../assets/model-disease-icon.png'
 import pestIcon from '../../assets/model-pest-icon.png'
 import yieldIcon from '../../assets/model-yield-icon.png'
 import cropIcon from '../../assets/model-crop-icon.png'
+import { trCrop, trDateText, trResultText } from '../../config/tamilData'
 import { useLanguage } from '../../config/useLanguage'
+
+const TASK_KEYS = {
+  Disease: 'filterDisease',
+  Pest: 'filterPest',
+  Yield: 'filterYield',
+  Recommend: 'filterRecommend',
+}
 
 const PREDICTIONS = [
   {
@@ -59,7 +67,7 @@ const PREDICTIONS = [
 ]
 
 export default function RecentPredictionsCard({ onViewAll }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
 
   return (
     <article className="dash-card">
@@ -103,7 +111,7 @@ export default function RecentPredictionsCard({ onViewAll }) {
                         }
                         aria-hidden="true"
                       />
-                      <span>{row.crop}</span>
+                      <span>{trCrop(row.crop, lang)}</span>
                     </div>
                   </td>
                   <td>
@@ -113,14 +121,16 @@ export default function RecentPredictionsCard({ onViewAll }) {
                         alt=""
                         className="task-pill__icon-img"
                       />
-                      <span>{row.task}</span>
+                      <span>{t(TASK_KEYS[row.task] || row.task)}</span>
                     </span>
                   </td>
-                  <td className={row.boldResult ? 'cell-bold' : undefined}>{row.result}</td>
+                  <td className={row.boldResult ? 'cell-bold' : undefined}>
+                    {trResultText(row.result, lang)}
+                  </td>
                   <td>
                     <span className="confidence-pill">{row.confidence}</span>
                   </td>
-                  <td className="cell-muted">{row.date}</td>
+                  <td className="cell-muted">{trDateText(row.date, lang)}</td>
                 </tr>
               )
             })}

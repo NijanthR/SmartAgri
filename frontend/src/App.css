@@ -194,6 +194,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.top-header__greeting {
+  min-width: 0;
 }
 
 .sidebar-toggle {
@@ -244,6 +250,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .search-box {
@@ -2754,7 +2761,8 @@
   font-size: 15px;
   font-weight: 700;
   color: #0f172a;
-  white-space: nowrap;
+  white-space: pre-line;
+  line-height: 1.25;
 }
 
 .yield-factors__items {
@@ -3879,13 +3887,14 @@
   .pest-prediction-card,
   .pest-control-card,
   .yield-form-card,
-.crop-form-card {
-  overflow: visible;
-}
+  .crop-form-card {
+    overflow: visible;
+  }
 
-.yield-form-card .yield-submit-btn {
-  margin-top: auto;
-}
+  .yield-form-card .yield-submit-btn {
+    margin-top: auto;
+  }
+
   .yield-result-card,
   .crop-form-card,
   .crop-results-card {
@@ -4381,11 +4390,13 @@
 }
 
 @keyframes aiVoicePulse {
+
   0%,
   100% {
     opacity: 0.35;
     transform: scale(0.85);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.2);
@@ -4482,7 +4493,7 @@
   margin-bottom: 6px;
 }
 
-.ai-msg__bubble > .ai-msg__attachments:last-child {
+.ai-msg__bubble>.ai-msg__attachments:last-child {
   margin-bottom: 0;
 }
 
@@ -5373,6 +5384,283 @@
 [data-theme='dark'] .ai-chat-composer__send:disabled {
   background-color: rgba(148, 163, 184, 0.25);
   color: rgba(255, 255, 255, 0.45);
+}
+
+/* Tamil Typography & Fixed Component Sizing */
+[data-lang='ta'] body,
+[data-lang='ta'] h1,
+[data-lang='ta'] h2,
+[data-lang='ta'] h3,
+[data-lang='ta'] h4,
+[data-lang='ta'] p,
+[data-lang='ta'] span,
+[data-lang='ta'] strong,
+[data-lang='ta'] label,
+[data-lang='ta'] button,
+[data-lang='ta'] input,
+[data-lang='ta'] th,
+[data-lang='ta'] td,
+[data-lang='ta'] dt,
+[data-lang='ta'] dd {
+  letter-spacing: 0 !important;
+}
+
+[data-lang='ta'] .sidebar__brand-name {
+  font-size: 17px;
+}
+
+[data-lang='ta'] .sidebar__brand-sub {
+  font-size: 10px;
+}
+
+[data-lang='ta'] .sidebar__item {
+  font-size: 12.5px;
+  padding: 8.5px 11px;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+[data-lang='ta'] .sidebar__item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-lang='ta'] .top-header {
+  flex-wrap: nowrap;
+}
+
+[data-lang='ta'] .top-header__title {
+  font-size: 19.5px;
+  line-height: 1.3;
+}
+
+[data-lang='ta'] .top-header__subtitle {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+[data-lang='ta'] .search-box {
+  min-width: 245px;
+}
+
+[data-lang='ta'] .hero-banner__title {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+[data-lang='ta'] .hero-banner__desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+[data-lang='ta'] .hero-banner__cta {
+  font-size: 12.5px;
+}
+
+[data-lang='ta'] .quick-tools .section-heading h3,
+[data-lang='ta'] .dash-card__title {
+  font-size: 14.5px;
+  line-height: 1.32;
+}
+
+[data-lang='ta'] .section-heading__sub,
+[data-lang='ta'] .dash-card__subtitle {
+  font-size: 11.5px;
+}
+
+[data-lang='ta'] .tool-card__title {
+  font-size: 14.5px;
+  line-height: 1.32;
+}
+
+[data-lang='ta'] .model-list__name,
+[data-lang='ta'] .predictions-table,
+[data-lang='ta'] .suitability-list__name,
+[data-lang='ta'] .suitability-list-box__title {
+  font-size: 12px;
+}
+
+[data-lang='ta'] .predictions-table th {
+  font-size: 10.5px;
+  padding: 7px 5px;
+}
+
+[data-lang='ta'] .predictions-table td {
+  padding: 8.5px 5px;
+}
+
+[data-lang='ta'] .status-pill,
+[data-lang='ta'] .confidence-pill,
+[data-lang='ta'] .task-pill,
+[data-lang='ta'] .text-link-btn {
+  font-size: 11px;
+}
+
+[data-lang='ta'] .weather-showcase__cond {
+  font-size: 11.5px;
+}
+
+[data-lang='ta'] .weather-metrics {
+  min-width: 142px;
+  max-width: 158px;
+}
+
+[data-lang='ta'] .weather-metrics__row {
+  font-size: 11px;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+[data-lang='ta'] .alert-item {
+  padding: 10px 11px;
+}
+
+[data-lang='ta'] .alert-item__title {
+  font-size: 12px;
+  line-height: 1.32;
+}
+
+[data-lang='ta'] .alert-item__message {
+  font-size: 11px;
+  line-height: 1.38;
+}
+
+[data-lang='ta'] .simple-cal__month {
+  font-size: 13.5px;
+}
+
+[data-lang='ta'] .pest-dropzone__title {
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+
+[data-lang='ta'] .pest-dropzone__hint,
+[data-lang='ta'] .pest-dropzone__subhint,
+[data-lang='ta'] .pest-choose-btn {
+  font-size: 12px;
+}
+
+[data-lang='ta'] .pest-examples__title,
+[data-lang='ta'] .yield-section-banner h2,
+[data-lang='ta'] .pest-control-card__title {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+[data-lang='ta'] .pest-result__name {
+  font-size: 20px;
+  line-height: 1.22;
+}
+
+[data-lang='ta'] .pest-result__badge,
+[data-lang='ta'] .pest-result__confidence {
+  font-size: 11.5px;
+}
+
+[data-lang='ta'] .pest-meta-row {
+  font-size: 11.5px;
+  gap: 8px;
+}
+
+[data-lang='ta'] .pest-details-box__title,
+[data-lang='ta'] .control-method-card__body h4,
+[data-lang='ta'] .disease-info-card__banner h3,
+[data-lang='ta'] .pest-key-info__item h4,
+[data-lang='ta'] .yield-factors__item h4,
+[data-lang='ta'] .crop-summary__item h4 {
+  font-size: 12px;
+  line-height: 1.32;
+}
+
+[data-lang='ta'] .pest-details-box__desc,
+[data-lang='ta'] .control-method-card__body p,
+[data-lang='ta'] .pest-key-info__item p,
+[data-lang='ta'] .yield-factors__item p,
+[data-lang='ta'] .crop-summary__item p {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+[data-lang='ta'] .pest-key-info__brand,
+[data-lang='ta'] .yield-factors__brand,
+[data-lang='ta'] .crop-summary__brand {
+  padding: 10px 12px;
+  max-width: 146px;
+}
+
+[data-lang='ta'] .pest-key-info__brand h3,
+[data-lang='ta'] .yield-factors__brand h3,
+[data-lang='ta'] .crop-summary__brand h3 {
+  font-size: 13px;
+  line-height: 1.32;
+  white-space: pre-line;
+}
+
+[data-lang='ta'] .pest-key-info__item,
+[data-lang='ta'] .yield-factors__item,
+[data-lang='ta'] .crop-summary__item {
+  padding: 4px 12px;
+  gap: 8px;
+}
+
+[data-lang='ta'] .yield-field__label {
+  font-size: 11px;
+}
+
+[data-lang='ta'] .yield-submit-btn,
+[data-lang='ta'] .settings-save-btn {
+  font-size: 13.5px;
+}
+
+[data-lang='ta'] .yield-hero-banner__eyebrow {
+  font-size: 12.5px;
+}
+
+[data-lang='ta'] .yield-hero-banner__confidence {
+  font-size: 11.5px;
+}
+
+[data-lang='ta'] .yield-stat-card__label {
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+[data-lang='ta'] .yield-stat-card__value {
+  font-size: 13.5px;
+}
+
+[data-lang='ta'] .rec-crop-name {
+  font-size: 16.5px;
+}
+
+[data-lang='ta'] .rec-crop-suitability {
+  font-size: 11.5px;
+}
+
+[data-lang='ta'] .history-tab {
+  font-size: 11.5px;
+  padding: 6px 10px;
+}
+
+[data-lang='ta'] .settings-toggle-row__text strong,
+[data-lang='ta'] .settings-theme-option__meta strong {
+  font-size: 12.5px;
+}
+
+[data-lang='ta'] .settings-toggle-row__text span,
+[data-lang='ta'] .settings-theme-option__meta span {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+[data-lang='ta'] .ai-fab__label {
+  font-size: 12.5px;
+}
+
+@media (max-width: 1024px) {
+  [data-lang='ta'] .top-header {
+    flex-wrap: wrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

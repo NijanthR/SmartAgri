@@ -8,6 +8,7 @@ import {
   WindIcon,
 } from '../Icons'
 import { backgroundImages } from '../../config/backgrounds'
+import { trDistrict, trUnitText, trWeatherCond } from '../../config/tamilData'
 import { useLanguage } from '../../config/useLanguage'
 
 const FALLBACK_WEATHER = {
@@ -87,7 +88,7 @@ function WeatherConditionGraphic({ conditionMain }) {
 }
 
 export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [weather, setWeather] = useState(FALLBACK_WEATHER)
   const [loadedDistrict, setLoadedDistrict] = useState(null)
   const isLoading = loadedDistrict !== district
@@ -115,8 +116,8 @@ export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
 
   const metrics = [
     { label: t('humidity'), value: weather.humidity_display, icon: DropletIcon },
-    { label: t('wind'), value: weather.wind_display, icon: WindIcon },
-    { label: t('rainfall'), value: weather.rainfall_display, icon: CloudRainIcon },
+    { label: t('wind'), value: trUnitText(weather.wind_display, lang), icon: WindIcon },
+    { label: t('rainfall'), value: trUnitText(weather.rainfall_display, lang), icon: CloudRainIcon },
     { label: t('feelsLike'), value: weather.feels_like_display, icon: ThermometerIcon },
   ]
 
@@ -129,7 +130,7 @@ export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
         <div>
           <h3 className="dash-card__title">{t('weatherTitle')}</h3>
           <p className="dash-card__subtitle weather-card__location">
-            {district}, Tamil Nadu
+            {trDistrict(district, lang)}, {lang === 'ta' ? 'தமிழ்நாடு' : 'Tamil Nadu'}
           </p>
         </div>
       </div>
@@ -143,7 +144,7 @@ export default function WeatherCard({ district = 'Erode', onWeatherLoaded }) {
           <div>
             <div className="weather-showcase__temp">{weather.temp_display}</div>
             <div className="weather-showcase__cond">
-              {isLoading ? t('updating') : weather.condition}
+              {isLoading ? t('updating') : trWeatherCond(weather.condition, lang)}
             </div>
           </div>
         </div>

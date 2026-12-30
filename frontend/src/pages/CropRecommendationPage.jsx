@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import TopHeader from '../components/TopHeader'
 import CustomSelect from '../components/CustomSelect'
 import {
   CalendarOutlineIcon,
   CheckIcon,
-  CloudRainIcon,
   DropletIcon,
   FlaskIcon,
   LayersIcon,
@@ -21,6 +20,12 @@ import cropRiceImg from '../assets/crop-rice.jpg'
 import cropGroundnutImg from '../assets/crop-groundnut.jpg'
 import cropMaizeImg from '../assets/crop-maize.jpg'
 import { TAMIL_NADU_DISTRICTS } from '../config/districts'
+import {
+  trCrop,
+  trDistrict,
+  trSeason,
+  trSoil,
+} from '../config/tamilData'
 import { useLanguage } from '../config/useLanguage'
 
 const DISTRICTS = TAMIL_NADU_DISTRICTS
@@ -31,119 +36,90 @@ const SOIL_TYPES = [
   'Loamy',
   'Alluvial',
   'Clayey',
+  'Clay Loam',
   'Red Loam',
+  'Red Soil',
   'Black Cotton',
+  'Black Soil',
   'Sandy Loam',
+  'Sandy',
+  'Laterite',
 ]
 
-const CANDIDATE_CROPS = [
-  {
-    id: 'rice',
-    name: 'Rice',
-    image: cropRiceImg,
-    baseScore: 94,
-    idealRain: [700, 1300],
-    idealTemp: [24, 32],
-    idealPh: [6.0, 7.5],
-    preferredSoils: ['Loamy', 'Alluvial', 'Clayey'],
-    description: 'High yield and well-suited for your soil and climate.',
-  },
-  {
-    id: 'groundnut',
-    name: 'Groundnut',
-    image: cropGroundnutImg,
-    baseScore: 89,
-    idealRain: [450, 850],
-    idealTemp: [24, 31],
-    idealPh: [6.0, 7.3],
-    preferredSoils: ['Loamy', 'Red Loam', 'Sandy Loam'],
-    description: 'Good soil compatibility and profitable crop.',
-  },
-  {
-    id: 'maize',
-    name: 'Maize',
-    image: cropMaizeImg,
-    baseScore: 86,
-    idealRain: [550, 1000],
-    idealTemp: [21, 30],
-    idealPh: [5.8, 7.4],
-    preferredSoils: ['Loamy', 'Alluvial', 'Red Loam', 'Black Cotton'],
-    description: 'Suitable for the current season with moderate input.',
-  },
-]
-
-const INITIAL_FORM = {
-  district: 'Coimbatore',
-  season: 'Rabi',
-  soilType: 'Loamy',
-  soilPh: '7.1',
-  n: '110',
-  p: '55',
-  k: '60',
-  rainfall: '760',
-  temperature: '27',
+const IMAGE_BY_KEY = {
+  rice: cropRiceImg,
+  groundnut: cropGroundnutImg,
+  maize: cropMaizeImg,
 }
 
-function buildRecommendations(form) {
-  const ph = parseFloat(form.soilPh) || 7.1
-  const nVal = parseFloat(form.n) || 110
-  const pVal = parseFloat(form.p) || 55
-  const kVal = parseFloat(form.k) || 60
-  const rain = parseFloat(form.rainfall) || 760
-  const temp = parseFloat(form.temperature) || 27
-
-  const isDefaultPreset =
-    form.district === 'Coimbatore' &&
-    form.season === 'Rabi' &&
-    form.soilType === 'Loamy' &&
-    Math.abs(ph - 7.1) < 0.001 &&
-    Math.abs(nVal - 110) < 0.001 &&
-    Math.abs(pVal - 55) < 0.001 &&
-    Math.abs(kVal - 60) < 0.001 &&
-    Math.abs(rain - 760) < 0.001 &&
-    Math.abs(temp - 27) < 0.001
-
-  if (isDefaultPreset) {
-    return {
-      appliedForm: { ...form },
-      recommendations: CANDIDATE_CROPS.map((crop, idx) => ({
-        ...crop,
-        rank: idx + 1,
-        suitability: crop.baseScore,
-      })),
+async function fetchDistrictWeather(district, signal) {
+  const query = encodeURIComponent(district)
+  const urls = [
+    `/api/weather?district=${query}`,
+    `http://127.0.0.1:8000/api/weather?district=${query}`,
+  ]
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { signal })
+      const contentType = res.headers.get('content-type') || ''
+      if (res.ok && contentType.includes('application/json')) {
+        return await res.json()
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err
     }
   }
+  return null
+}
 
-  const scored = CANDIDATE_CROPS.map((crop) => {
-    let score = crop.baseScore
-    if (crop.preferredSoils.includes(form.soilType)) {
-      score += 2
-    } else {
-      score -= 6
-    }
-
-    const midRain = (crop.idealRain[0] + crop.idealRain[1]) / 2
-    score -= Math.min(12, Math.abs(rain - midRain) / 55)
-
-    const midTemp = (crop.idealTemp[0] + crop.idealTemp[1]) / 2
-    score -= Math.min(8, Math.abs(temp - midTemp) * 0.9)
-
-    const midPh = (crop.idealPh[0] + crop.idealPh[1]) / 2
-    score -= Math.min(7, Math.abs(ph - midPh) * 3.5)
-
-    if (crop.id === 'rice' && nVal >= 100) score += 1.5
-    if (crop.id === 'groundnut' && kVal >= 55 && nVal <= 80) score += 3.5
-    if (crop.id === 'maize' && nVal >= 120) score += 2.5
-
-    const clamped = Math.max(68, Math.min(98, Math.round(score)))
-    return { ...crop, suitability: clamped }
+async function requestCropRecommendations(form, signal) {
+  const humidityVal = parseFloat(form.humidity)
+  const body = JSON.stringify({
+    district: form.district,
+    season: form.season,
+    soil_type: form.soilType,
+    soil_ph: parseFloat(form.soilPh) || 6.8,
+    n: parseFloat(form.n) || 90,
+    p: parseFloat(form.p) || 48,
+    k: parseFloat(form.k) || 55,
+    humidity: Number.isFinite(humidityVal) ? humidityVal : 78,
+    temperature: parseFloat(form.temperature) || 27,
   })
-    .sort((a, b) => b.suitability - a.suitability)
-    .map((item, idx) => ({ ...item, rank: idx + 1 }))
 
+  const endpoints = [
+    '/api/recommend-crop',
+    'http://127.0.0.1:8000/api/recommend-crop',
+  ]
+
+  let lastError = null
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        signal,
+      })
+      const contentType = res.headers.get('content-type') || ''
+      if (res.ok && contentType.includes('application/json')) {
+        return await res.json()
+      }
+      lastError = new Error(`Recommendation API responded with ${res.status}`)
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err
+      lastError = err
+    }
+  }
+  throw lastError || new Error('Unable to reach FastAPI backend')
+}
+
+function mapApiRecommendations(data, appliedForm) {
   return {
-    appliedForm: { ...form },
-    recommendations: scored,
+    appliedForm: { ...appliedForm },
+    recommendations: (data?.recommendations || []).map((item) => ({
+      ...item,
+      image: IMAGE_BY_KEY[item.image_key] || cropMaizeImg,
+    })),
   }
 }
 
@@ -151,22 +127,105 @@ export default function CropRecommendationPage({
   isSidebarOpen,
   onToggleSidebar,
   onBack,
+  defaultDistrict = 'Coimbatore',
 }) {
-  const { t } = useLanguage()
-  const [form, setForm] = useState(INITIAL_FORM)
-  const [result, setResult] = useState(() => buildRecommendations(INITIAL_FORM))
+  const { lang, t } = useLanguage()
+  const [form, setForm] = useState(() => ({
+    district: defaultDistrict,
+    season: 'Rabi',
+    soilType: 'Loamy',
+    soilPh: '7.1',
+    n: '110',
+    p: '55',
+    k: '60',
+    humidity: '78',
+    temperature: '27',
+  }))
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [hasApiError, setHasApiError] = useState(false)
+
+  // Auto-fill temperature & relative humidity when District changes
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchDistrictWeather(form.district, controller.signal)
+      .then((weather) => {
+        if (!weather) return
+        setForm((prev) => ({
+          ...prev,
+          temperature:
+            weather.temp_c !== undefined
+              ? String(weather.temp_c)
+              : prev.temperature,
+          humidity:
+            weather.humidity_pct !== undefined
+              ? String(weather.humidity_pct)
+              : prev.humidity,
+        }))
+      })
+      .catch(() => {
+        // Keep manual climate values if weather API is unavailable
+      })
+    return () => controller.abort()
+  }, [form.district])
+
+  // Run live ML crop recommendation whenever inputs change (debounced 150ms)
+  useEffect(() => {
+    const controller = new AbortController()
+    const snapshot = { ...form }
+    const timerId = window.setTimeout(() => {
+      setLoading(true)
+      setHasApiError(false)
+      requestCropRecommendations(snapshot, controller.signal)
+        .then((data) => {
+          if (Array.isArray(data?.recommendations) && data.recommendations.length > 0) {
+            setResult(mapApiRecommendations(data, snapshot))
+          }
+          setLoading(false)
+        })
+        .catch((err) => {
+          if (err?.name === 'AbortError') return
+          setHasApiError(true)
+          setLoading(false)
+        })
+    }, 150)
+
+    return () => {
+      window.clearTimeout(timerId)
+      controller.abort()
+    }
+  }, [form])
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setResult(buildRecommendations(form))
+    const snapshot = { ...form }
+    setLoading(true)
+    setHasApiError(false)
+    try {
+      const data = await requestCropRecommendations(snapshot)
+      if (Array.isArray(data?.recommendations) && data.recommendations.length > 0) {
+        setResult(mapApiRecommendations(data, snapshot))
+      }
+    } catch {
+      setHasApiError(true)
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const topCrop = result.recommendations[0]
-  const summaryForm = result.appliedForm
+  const apiError = hasApiError
+    ? lang === 'ta'
+      ? 'FastAPI சர்வரை (port 8000) இணைக்க முடியவில்லை. பயிர் பரிந்துரை மாதிரிக்கு uvicorn இயக்கவும்.'
+      : 'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live Crop Recommendation predictions.'
+    : ''
+
+  const recommendations = result?.recommendations || []
+  const topCrop = recommendations[0] || null
+  const summaryForm = result?.appliedForm || form
 
   return (
     <main className="homepage crop-rec-page" aria-label="Crop Recommendation">
@@ -203,6 +262,9 @@ export default function CropRecommendationPage({
                 value={form.district}
                 onChange={(val) => updateField('district', val)}
                 options={DISTRICTS}
+                getOptionLabel={(v) => trDistrict(v, lang)}
+                searchPlaceholder={lang === 'ta' ? 'தேடுக...' : 'Search...'}
+                emptyText={lang === 'ta' ? 'பொருத்தமில்லை' : 'No matches'}
                 icon={<MapPinIcon size={15} />}
                 ariaLabel={t('districtLabel')}
               />
@@ -216,6 +278,7 @@ export default function CropRecommendationPage({
                 value={form.season}
                 onChange={(val) => updateField('season', val)}
                 options={SEASONS}
+                getOptionLabel={(v) => trSeason(v, lang)}
                 icon={<CalendarOutlineIcon size={15} />}
                 ariaLabel={t('seasonLabel')}
               />
@@ -229,6 +292,7 @@ export default function CropRecommendationPage({
                 value={form.soilType}
                 onChange={(val) => updateField('soilType', val)}
                 options={SOIL_TYPES}
+                getOptionLabel={(v) => trSoil(v, lang)}
                 icon={<SoilMoundIcon size={16} />}
                 ariaLabel={t('soilTypeLabel')}
               />
@@ -308,18 +372,19 @@ export default function CropRecommendationPage({
 
           <div className="yield-grid-2">
             <label className="yield-field">
-              <span className="yield-field__label">{t('annualRainfallLabel')}</span>
+              <span className="yield-field__label">{t('humidityLabel')}</span>
               <div className="yield-input-wrap">
                 <span className="yield-input__icon">
-                  <CloudRainIcon size={16} />
+                  <DropletIcon size={16} />
                 </span>
                 <input
                   type="number"
                   step="1"
-                  min="0"
+                  min="5"
+                  max="100"
                   className="yield-input"
-                  value={form.rainfall}
-                  onChange={(e) => updateField('rainfall', e.target.value)}
+                  value={form.humidity}
+                  onChange={(e) => updateField('humidity', e.target.value)}
                 />
               </div>
             </label>
@@ -341,9 +406,21 @@ export default function CropRecommendationPage({
             </label>
           </div>
 
-          <button type="submit" className="yield-submit-btn">
+          {apiError && (
+            <p className="pest-upload-error" role="alert">
+              {apiError}
+            </p>
+          )}
+
+          <button type="submit" className="yield-submit-btn" disabled={loading}>
             <LeafIcon size={19} />
-            <span>{t('getRecommendationsBtn')}</span>
+            <span>
+              {loading
+                ? lang === 'ta'
+                  ? 'கணிக்கிறது...'
+                  : 'Analyzing...'
+                : t('getRecommendationsBtn')}
+            </span>
           </button>
         </form>
 
@@ -355,29 +432,49 @@ export default function CropRecommendationPage({
           </div>
 
           <div className="rec-crop-list">
-            {result.recommendations.map((crop) => (
-              <div key={crop.id} className="rec-crop-item">
-                <div className="rec-crop-item__thumb">
-                  <img src={crop.image} alt={crop.name} />
-                </div>
-
-                <div className="rec-crop-item__body">
-                  <div className="rec-crop-item__top">
-                    <div className="rec-crop-item__title-group">
-                      <span className="rec-crop-rank">#{crop.rank}</span>
-                      <h3 className="rec-crop-name">{crop.name}</h3>
-                    </div>
-
-                    <span className="rec-crop-suitability">
-                      <CheckIcon size={14} />
-                      <span>{t('suitabilityLabel')} {crop.suitability}%</span>
-                    </span>
+            {recommendations.length > 0 ? (
+              recommendations.map((crop) => (
+                <div key={crop.id} className="rec-crop-item">
+                  <div className="rec-crop-item__thumb">
+                    <img src={crop.image} alt={crop.name} />
                   </div>
 
-                  <p className="rec-crop-desc">{crop.description}</p>
+                  <div className="rec-crop-item__body">
+                    <div className="rec-crop-item__top">
+                      <div className="rec-crop-item__title-group">
+                        <span className="rec-crop-rank">#{crop.rank}</span>
+                        <h3 className="rec-crop-name">
+                          {lang === 'ta' && crop.name_ta
+                            ? crop.name_ta
+                            : trCrop(crop.name, lang)}
+                        </h3>
+                      </div>
+
+                      <span className="rec-crop-suitability">
+                        <CheckIcon size={14} />
+                        <span>{t('suitabilityLabel')} {crop.suitability}%</span>
+                      </span>
+                    </div>
+
+                    <p className="rec-crop-desc">
+                      {lang === 'ta' && (crop.description_ta || crop.descriptionTa)
+                        ? crop.description_ta || crop.descriptionTa
+                        : crop.description}
+                    </p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="rec-crop-item">
+                <div className="rec-crop-item__body">
+                  <p className="rec-crop-desc">
+                    {lang === 'ta'
+                      ? 'மாதிரி கணிப்பை ஏற்றுகிறது...'
+                      : 'Running 57-crop Random Forest recommendation model...'}
+                  </p>
                 </div>
               </div>
-            ))}
+            )}
           </div>
         </article>
       </section>
@@ -406,7 +503,13 @@ export default function CropRecommendationPage({
             <div>
               <h4>{t('topCropLabel')}</h4>
               <p>
-                {topCrop.name} ({topCrop.suitability}%)
+                {topCrop
+                  ? `${
+                      lang === 'ta' && topCrop.name_ta
+                        ? topCrop.name_ta
+                        : trCrop(topCrop.name, lang)
+                    } (${topCrop.suitability}%)`
+                  : '—'}
               </p>
             </div>
           </div>
@@ -417,7 +520,7 @@ export default function CropRecommendationPage({
             </span>
             <div>
               <h4>{t('soilTypeLabel')}</h4>
-              <p>{summaryForm.soilType}</p>
+              <p>{trSoil(summaryForm.soilType, lang)}</p>
             </div>
           </div>
 
@@ -426,8 +529,8 @@ export default function CropRecommendationPage({
               <DropletIcon size={20} />
             </span>
             <div>
-              <h4>{t('rainfall')}</h4>
-              <p>{summaryForm.rainfall} mm</p>
+              <h4>{t('humidity')}</h4>
+              <p>{summaryForm.humidity}%</p>
             </div>
           </div>
 
@@ -457,7 +560,7 @@ export default function CropRecommendationPage({
             </span>
             <div>
               <h4>{t('seasonLabel')}</h4>
-              <p>{summaryForm.season}</p>
+              <p>{trSeason(summaryForm.season, lang)}</p>
             </div>
           </div>
         </div>

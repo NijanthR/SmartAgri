@@ -6,6 +6,7 @@ import {
   saveCalendarNotes,
   toDateKey,
 } from '../../config/calendarNotes'
+import { MONTH_NAMES_TA, WEEKDAYS_TA } from '../../config/tamilData'
 import { useLanguage } from '../../config/useLanguage'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -14,13 +15,17 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-function formatReadableDate(dateKey) {
+function formatReadableDate(dateKey, lang = 'en') {
   const [y, m, d] = dateKey.split('-').map(Number)
-  return `${MONTH_NAMES[m - 1]} ${d}, ${y}`
+  const monthLabel =
+    lang === 'ta' ? MONTH_NAMES_TA[m - 1] : MONTH_NAMES[m - 1]
+  return `${monthLabel} ${d}, ${y}`
 }
 
 export default function FarmingCalendarCard() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
+  const weekdayLabels = lang === 'ta' ? WEEKDAYS_TA : WEEKDAYS
+  const monthLabel = lang === 'ta' ? MONTH_NAMES_TA : MONTH_NAMES
   const [today] = useState(() => new Date())
   const todayKey = toDateKey(today.getFullYear(), today.getMonth(), today.getDate())
 
@@ -133,7 +138,7 @@ export default function FarmingCalendarCard() {
           </button>
 
           <span className="simple-cal__month">
-            {MONTH_NAMES[viewMonth]} {viewYear}
+            {monthLabel[viewMonth]} {viewYear}
           </span>
 
           <button
@@ -149,12 +154,12 @@ export default function FarmingCalendarCard() {
         </div>
 
         <div className="simple-cal__weekdays" aria-hidden="true">
-          {WEEKDAYS.map((day) => (
+          {weekdayLabels.map((day) => (
             <span key={day}>{day}</span>
           ))}
         </div>
 
-        <div className="simple-cal__grid" role="grid" aria-label={`${MONTH_NAMES[viewMonth]} ${viewYear}`}>
+        <div className="simple-cal__grid" role="grid" aria-label={`${monthLabel[viewMonth]} ${viewYear}`}>
           {cells.map((day, idx) => {
             if (day === null) {
               return <span key={`empty-${idx}`} className="simple-cal__empty" />
@@ -197,7 +202,7 @@ export default function FarmingCalendarCard() {
         >
           <div className="cal-note-modal__header">
             <strong className="cal-note-modal__date">
-              {formatReadableDate(activeDateKey)}
+              {formatReadableDate(activeDateKey, lang)}
             </strong>
             <button
               type="button"

@@ -5,6 +5,9 @@ export default function CustomSelect({
   value,
   onChange,
   options = [],
+  getOptionLabel,
+  searchPlaceholder = 'Search...',
+  emptyText = 'No matches',
   icon = null,
   ariaLabel,
   searchable,
@@ -15,6 +18,7 @@ export default function CustomSelect({
   const searchInputRef = useRef(null)
 
   const showSearch = searchable ?? options.length > 10
+  const resolveLabel = (opt) => (getOptionLabel ? getOptionLabel(opt) : String(opt))
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -49,7 +53,11 @@ export default function CustomSelect({
 
   const query = search.trim().toLowerCase()
   const filteredOptions = query
-    ? options.filter((opt) => opt.toLowerCase().includes(query))
+    ? options.filter((opt) => {
+        const raw = String(opt).toLowerCase()
+        const lbl = resolveLabel(opt).toLowerCase()
+        return raw.includes(query) || lbl.includes(query)
+      })
     : options
 
   const handleSelect = (opt) => {
@@ -72,7 +80,7 @@ export default function CustomSelect({
         onClick={() => setIsOpen((prev) => !prev)}
       >
         {icon && <span className="yield-input__icon">{icon}</span>}
-        <span className="custom-select__value">{value}</span>
+        <span className="custom-select__value">{resolveLabel(value)}</span>
         <span
           className={`yield-select__chevron custom-select__chevron ${isOpen ? 'custom-select__chevron--open' : ''}`}
         >
@@ -89,7 +97,7 @@ export default function CustomSelect({
                 ref={searchInputRef}
                 type="search"
                 className="custom-select__search-input"
-                placeholder="Search..."
+                placeholder={searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -98,7 +106,7 @@ export default function CustomSelect({
 
           <div className="custom-select__list">
             {filteredOptions.length === 0 ? (
-              <div className="custom-select__empty">No matches</div>
+              <div className="custom-select__empty">{emptyText}</div>
             ) : (
               filteredOptions.map((opt) => {
                 const isSelected = opt === value
@@ -111,7 +119,7 @@ export default function CustomSelect({
                     className={`custom-select__option ${isSelected ? 'custom-select__option--selected' : ''}`}
                     onClick={() => handleSelect(opt)}
                   >
-                    <span>{opt}</span>
+                    <span>{resolveLabel(opt)}</span>
                     {isSelected && (
                       <span className="custom-select__check" aria-hidden="true">
                         <CheckIcon size={14} />

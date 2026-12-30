@@ -18,20 +18,22 @@ export default function FieldAlertsCard({
   weather = null,
   onSelectAlert,
 }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [calendarReminders, setCalendarReminders] = useState(() =>
-    getCalendarReminders(),
+    getCalendarReminders(undefined, lang),
   )
 
   useEffect(() => {
-    const syncReminders = () => setCalendarReminders(getCalendarReminders())
+    const syncReminders = () =>
+      setCalendarReminders(getCalendarReminders(undefined, lang))
+    syncReminders()
     window.addEventListener(CALENDAR_NOTES_EVENT, syncReminders)
     window.addEventListener('storage', syncReminders)
     return () => {
       window.removeEventListener(CALENDAR_NOTES_EVENT, syncReminders)
       window.removeEventListener('storage', syncReminders)
     }
-  }, [])
+  }, [lang])
 
   const calendarAlertItems = calendarReminders
     .filter((item) => item.isToday)
@@ -44,7 +46,7 @@ export default function FieldAlertsCard({
       navTarget: null,
     }))
 
-  const districtAlerts = getDistrictAlerts(district, weather)
+  const districtAlerts = getDistrictAlerts(district, weather, lang)
   const allAlerts = [...calendarAlertItems, ...districtAlerts]
 
   return (

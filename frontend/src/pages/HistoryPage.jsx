@@ -6,6 +6,12 @@ import diseaseIcon from '../assets/model-disease-icon.png'
 import pestIcon from '../assets/model-pest-icon.png'
 import yieldIcon from '../assets/model-yield-icon.png'
 import cropIcon from '../assets/model-crop-icon.png'
+import {
+  trCrop,
+  trDateText,
+  trDistrict,
+  trResultText,
+} from '../config/tamilData'
 import { useLanguage } from '../config/useLanguage'
 
 const TASKS = {
@@ -40,7 +46,7 @@ export default function HistoryPage({
   onBack,
   onSelectNav,
 }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [records, setRecords] = useState(INITIAL_HISTORY)
   const [activeTab, setActiveTab] = useState('All')
   const [query, setQuery] = useState('')
@@ -51,8 +57,11 @@ export default function HistoryPage({
     const matchesQuery =
       !q ||
       item.crop.toLowerCase().includes(q) ||
+      trCrop(item.crop, lang).toLowerCase().includes(q) ||
       item.result.toLowerCase().includes(q) ||
-      item.district.toLowerCase().includes(q)
+      trResultText(item.result, lang).toLowerCase().includes(q) ||
+      item.district.toLowerCase().includes(q) ||
+      trDistrict(item.district, lang).toLowerCase().includes(q)
     return matchesTab && matchesQuery
   })
 
@@ -123,19 +132,19 @@ export default function HistoryPage({
                     const task = TASKS[row.task]
                     return (
                       <tr key={row.id} className="history-row">
-                        <td className="cell-bold">{row.crop}</td>
+                        <td className="cell-bold">{trCrop(row.crop, lang)}</td>
                         <td>
                           <span className={`task-pill task-pill--${task.tone}`}>
                             <img src={task.icon} alt="" className="task-pill__icon-img" />
                             <span>{t(task.labelKey)}</span>
                           </span>
                         </td>
-                        <td className="cell-bold">{row.result}</td>
+                        <td className="cell-bold">{trResultText(row.result, lang)}</td>
                         <td>
                           <span className="confidence-pill">{row.confidence.toFixed(1)}%</span>
                         </td>
-                        <td>{row.district}</td>
-                        <td className="cell-muted">{row.date}</td>
+                        <td>{trDistrict(row.district, lang)}</td>
+                        <td className="cell-muted">{trDateText(row.date, lang)}</td>
                         <td className="history-row-actions">
                           <button
                             type="button"

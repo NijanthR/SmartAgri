@@ -23,7 +23,7 @@ export default function ModelStatusCard({ onOpenModel }) {
         </span>
         <div>
           <h3 className="dash-card__title">{t('modelStatusTitle')}</h3>
-          <p className="dash-card__subtitle">{t('quickToolsSub')}</p>
+          <p className="dash-card__subtitle">{t('modelStatusSub')}</p>
         </div>
       </div>
 

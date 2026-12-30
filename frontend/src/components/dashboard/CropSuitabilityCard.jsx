@@ -4,10 +4,11 @@ import {
   getDistrictMapPosition,
   getTopCropsForDistrict,
 } from '../../config/districts'
+import { trCrop, trDistrict } from '../../config/tamilData'
 import { useLanguage } from '../../config/useLanguage'
 
 export default function CropSuitabilityCard({ district = 'Erode' }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const pinPosition = getDistrictMapPosition(district)
   const recommendedCrops = getTopCropsForDistrict(district)
 
@@ -19,7 +20,9 @@ export default function CropSuitabilityCard({ district = 'Erode' }) {
         </span>
         <div>
           <h3 className="dash-card__title">{t('suitabilityTitle')}</h3>
-          <p className="dash-card__subtitle">{t('suitabilitySub', { district })}</p>
+          <p className="dash-card__subtitle">
+            {t('suitabilitySub', { district: trDistrict(district, lang) })}
+          </p>
         </div>
       </div>
 
@@ -59,7 +62,7 @@ export default function CropSuitabilityCard({ district = 'Erode' }) {
               <li key={crop.rank} className="suitability-list__item">
                 <div className="suitability-list__left">
                   <span className="rank-badge">{crop.rank}</span>
-                  <span className="suitability-list__name">{crop.name}</span>
+                  <span className="suitability-list__name">{trCrop(crop.name, lang)}</span>
                 </div>
                 <span className="confidence-pill">{crop.score}</span>
               </li>

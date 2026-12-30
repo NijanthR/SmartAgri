@@ -67,6 +67,42 @@ const DISEASE_EXAMPLES = [
       'Avoid excessive nitrogen fertilization.',
       'Monitor regularly, especially during humid, rainy periods.',
     ],
+    ta: {
+      label: 'நெல் – பழுப்பு புள்ளி நோய்',
+      crop: 'நெல்',
+      diseaseType: 'பூஞ்சை',
+      severity: 'மிதமானது',
+      details:
+        'நெல் இலைகளில் பழுப்பு நிற நீள்வட்ட அல்லது வட்டப் புள்ளிகளை உருவாக்கும் பொதுவான பூஞ்சை நோய்; ஒளிச்சேர்க்கையைக் குறைத்து மகசூலைக் குறைக்கும்.',
+      treatments: {
+        chemical: 'மான்கோசெப் (0.25%) அல்லது கார்பென்டாசிம் (0.1%) தெளிக்கவும்.',
+        cultural:
+          'நோயற்ற விதைகளைப் பயன்படுத்தவும்; சரியான பயிர் இடைவெளியைப் பேணி பாதிக்கப்பட்ட இலைகளை அகற்றவும்.',
+        preventive:
+          'பயிர் சுழற்சியைப் பின்பற்றி நோய் எதிர்ப்பு இரகங்களை (CO 39, ADT 45) நடவும்.',
+      },
+      symptoms: [
+        'மஞ்சள் வளையத்துடன் இலைகளில் பழுப்பு வட்டப் புள்ளிகள்.',
+        'புள்ளிகள் பெரிதாகி ஒன்றிணையும்.',
+        'இலைகள் விரைவில் காய்ந்து பரப்பு குறையும்.',
+      ],
+      conditions: {
+        humidity: 'அதிக ஈரப்பதம் ( > 80%).',
+        temperature: 'வெப்பநிலை: 25 – 30 °C.',
+        weather: 'அடிக்கடி மழை மற்றும் அடர்ந்த பயிர் வளர்ச்சி.',
+      },
+      impacts: [
+        'ஒளிச்சேர்க்கையைக் குறைக்கிறது.',
+        'தீவிரத்தைப் பொறுத்து 10 – 40% மகசூல் இழப்பு.',
+        'தானியத் தரத்தைப் பாதிக்கிறது.',
+      ],
+      preventionTips: [
+        'சான்றளிக்கப்பட்ட நோயற்ற விதைகளைப் பயன்படுத்தவும்.',
+        'வயலில் சரியான வடிகால் வசதி அமைக்கவும்.',
+        'அதிகப்படியான தழைச்சத்து உரத்தைத் தவிர்க்கவும்.',
+        'மழை, ஈரப்பதக் காலங்களில் தொடர்ந்து கண்காணிக்கவும்.',
+      ],
+    },
   },
   {
     id: 'mosaic-virus',
@@ -105,6 +141,40 @@ const DISEASE_EXAMPLES = [
       'Eliminate alternate weed hosts along bunds.',
       'Maintain recommended sowing window.',
     ],
+    ta: {
+      label: 'நிலக்கடலை – மஞ்சள் தேமல்',
+      crop: 'நிலக்கடலை',
+      diseaseType: 'வைரஸ்',
+      severity: 'அதிகம்',
+      details:
+        'பூச்சிகள் மூலம் பரவும் வைரஸ் தொற்று; இலைகளில் மஞ்சள்-பச்சை தேமல் திட்டுகளை உருவாக்கி செடி வளர்ச்சியையும் காய் பிடிப்பையும் பாதிக்கும்.',
+      treatments: {
+        chemical: 'வெள்ளை ஈ/அசுவினியைக் கட்டுப்படுத்த இமிடாக்ளோப்ரிட் (0.03%) அல்லது வேப்பெண்ணெய் தெளிக்கவும்.',
+        cultural: 'நோய் பரவலைத் தடுக்க பாதிக்கப்பட்ட செடிகளை ஆரம்பத்திலேயே அகற்றவும்.',
+        preventive: 'வைரஸ் எதிர்ப்பு இரகங்களையும் வரப்புப் பயிராக மக்காச்சோளத்தையும் பயிரிடவும்.',
+      },
+      symptoms: [
+        'இலைகளில் ஒழுங்கற்ற மஞ்சள்-பச்சை தேமல் திட்டுகள்.',
+        'இலை சுருங்கி சிறியதாக மாறும்.',
+        'செடி குட்டையாகி காய்கள் குறையும்.',
+      ],
+      conditions: {
+        humidity: 'மிதமான ஈரப்பதம் (60 – 75%).',
+        temperature: 'வெப்பநிலை: 28 – 34 °C.',
+        weather: 'சாறு உறிஞ்சும் பூச்சிகளுக்கு சாதகமான வெப்ப வானிலை.',
+      },
+      impacts: [
+        'பச்சைய உற்பத்தியைப் பாதிக்கிறது.',
+        'ஆரம்பத் தொற்றால் 25 – 60% மகசூல் இழப்பு.',
+        'சிறிய, சுருங்கிய விதைகள் உருவாகும்.',
+      ],
+      preventionTips: [
+        'வைரஸ் இல்லாத சான்றளிக்கப்பட்ட விதைகளைப் பயன்படுத்தவும்.',
+        'பூச்சிகளைக் கண்காணிக்க மஞ்சள் ஒட்டும் பொறிகள் வைக்கவும்.',
+        'வரப்புகளில் உள்ள களைகளை அகற்றவும்.',
+        'சரியான பருவத்தில் விதைக்கவும்.',
+      ],
+    },
   },
   {
     id: 'powdery-mildew',
@@ -143,6 +213,40 @@ const DISEASE_EXAMPLES = [
       'Balance potassium and nitrogen nutrition.',
       'Scout lower leaves during cool, humid weeks.',
     ],
+    ta: {
+      label: 'பருத்தி – சாம்பல் நோய்',
+      crop: 'பருத்தி',
+      diseaseType: 'பூஞ்சை',
+      severity: 'மிதமானது',
+      details:
+        'இலைகளின் மேல் மற்றும் கீழ் பரப்பில் வெள்ளை மாவு போன்ற பூஞ்சை வளர்ந்து இலைகள் மஞ்சளாகி உதிரக் காரணமாகும்.',
+      treatments: {
+        chemical: 'நனையும் கந்தகம் (0.25%) அல்லது ஹெக்சகோனசோல் (0.1%) தெளிக்கவும்.',
+        cultural: 'காற்றோட்டம் மற்றும் சூரிய ஒளி கிடைக்க அடர்ந்த கீழ் இலைகளைக் கவாத்து செய்யவும்.',
+        preventive: 'அதிக நெருக்கத்தைத் தவிர்த்து அறுவடைக்குப் பின் பயிர்க்கழிவுகளை அழிக்கவும்.',
+      },
+      symptoms: [
+        'இலைப் பரப்பில் வெள்ளை மாவு போன்ற திட்டுகள்.',
+        'பூஞ்சையின் கீழ் இலை சுருண்டு மஞ்சளாகும்.',
+        'தீவிர நிலையில் முன்கூட்டியே இலை உதிரும்.',
+      ],
+      conditions: {
+        humidity: 'அதிக காலை ஈரப்பதம் (70 – 85%).',
+        temperature: 'வெப்பநிலை: 20 – 27 °C.',
+        weather: 'மேகமூட்டமான பகலும் குளிர் பனி இரவுகளும்.',
+      },
+      impacts: [
+        'சூரிய ஒளி ஈர்ப்பைத் தடுக்கிறது.',
+        '15 – 30% காய் எடை இழப்பை ஏற்படுத்தும்.',
+        'பயிர் முதிர்ச்சியைப் பலவீனப்படுத்தும்.',
+      ],
+      preventionTips: [
+        'காற்றோட்டத்திற்கு வரிசை இடைவெளியை அதிகரிக்கவும்.',
+        'மாலையில் தெளிப்பு நீர் பாய்ச்சுவதைத் தவிர்க்கவும்.',
+        'பொட்டாஷ் மற்றும் தழைச்சத்தைச் சமநிலையில் இடவும்.',
+        'குளிர்ந்த ஈர வாரங்களில் கீழ் இலைகளைச் சோதிக்கவும்.',
+      ],
+    },
   },
   {
     id: 'leaf-rust',
@@ -181,11 +285,45 @@ const DISEASE_EXAMPLES = [
       'Incorporate crop stubble after harvest.',
       'Apply foliar fungicide at first pustule appearance.',
     ],
+    ta: {
+      label: 'மக்காச்சோளம் – இலை துரு நோய்',
+      crop: 'மக்காச்சோளம்',
+      diseaseType: 'பூஞ்சை',
+      severity: 'அதிகம்',
+      details:
+        'இலைகளின் இருபுறமும் பொன்-பழுப்பு நிற துரு கொப்புளங்களை உருவாக்கி காற்று மூலம் வேகமாகப் பரவும் பூஞ்சை நோய்.',
+      treatments: {
+        chemical: 'புரோபிகோனசோல் (0.1%) அல்லது அசோக்ஸிஸ்ட்ரோபின் தெளிக்கவும்.',
+        cultural: 'தானாக முளைத்த சோளச் செடிகளை அகற்றி பயறு வகைகளுடன் பயிர் சுழற்சி செய்யவும்.',
+        preventive: 'பகுதிக்கு ஏற்ற துரு நோய் எதிர்ப்பு வீரிய ஒட்டு இரகங்களை நடவும்.',
+      },
+      symptoms: [
+        'வட்ட அல்லது நீண்ட பொன்-பழுப்பு துரு கொப்புளங்கள்.',
+        'கொப்புளங்களைச் சுற்றி மஞ்சள் வளையங்கள்.',
+        'இலைகள் கருகி விரைவில் காய்தல்.',
+      ],
+      conditions: {
+        humidity: 'அதிக ஈரப்பதம் / இலை நனைவு ( > 85%).',
+        temperature: 'வெப்பநிலை: 18 – 25 °C.',
+        weather: 'காலைப் பனியுடன் கூடிய குளிர்ந்த காற்று.',
+      },
+      impacts: [
+        'இலை ஈரப்பத இழப்பை அதிகரிக்கிறது.',
+        '20 – 45% தானிய மகசூல் இழப்பு ஏற்படலாம்.',
+        'தண்டு சாயும் அபாயத்தை அதிகரிக்கும்.',
+      ],
+      preventionTips: [
+        'சான்றளிக்கப்பட்ட துரு எதிர்ப்பு இரகங்களைத் தேர்ந்தெடுக்கவும்.',
+        'நோய் தாக்கத்திற்கு முன் முன்கூட்டியே விதைக்கவும்.',
+        'அறுவடைக்குப் பின் தட்டைகளை மண்ணில் உழவும்.',
+        'முதல் அறிகுறி தெரிந்தவுடன் பூஞ்சாணக் கொல்லி தெளிக்கவும்.',
+      ],
+    },
   },
 ]
 
 export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, onBack }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const fileInputRef = useRef(null)
   const [selectedExampleId, setSelectedExampleId] = useState('brown-spot')
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null)
@@ -201,8 +339,12 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
     }
   }, [uploadedPreviewUrl])
 
-  const activeDisease =
+  const activeBase =
     DISEASE_EXAMPLES.find((item) => item.id === selectedExampleId) || DISEASE_EXAMPLES[0]
+  const activeDisease =
+    lang === 'ta' && activeBase.ta
+      ? { ...activeBase, ...activeBase.ta }
+      : activeBase
 
   const previewSrc = uploadedPreviewUrl || activeDisease.image
 
@@ -210,11 +352,19 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
     if (!file) return
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png']
     if (!validTypes.includes(file.type)) {
-      setUploadError('Please select a JPG, JPEG, or PNG image.')
+      setUploadError(
+        lang === 'ta'
+          ? 'JPG, JPEG அல்லது PNG படத்தைத் தேர்ந்தெடுக்கவும்.'
+          : 'Please select a JPG, JPEG, or PNG image.',
+      )
       return
     }
     if (file.size > MAX_FILE_BYTES) {
-      setUploadError('File exceeds the 10 MB limit. Please choose a smaller image.')
+      setUploadError(
+        lang === 'ta'
+          ? 'கோப்பு 10 MB அளவை விட பெரியதாக உள்ளது.'
+          : 'File exceeds the 10 MB limit. Please choose a smaller image.',
+      )
       return
     }
     setUploadError('')
@@ -250,7 +400,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
   }
 
   return (
-    <main className="homepage disease-page" aria-label="Disease Prediction">
+    <main className="homepage disease-page" aria-label={t('diseasePageTitle')}>
       <TopHeader
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={onToggleSidebar}
@@ -262,7 +412,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
       />
 
       {/* Middle 2-column region: Upload card on left, Prediction + Treatment stacked on right */}
-      <section className="pest-main-layout" aria-label="Leaf upload and disease prediction">
+      <section className="pest-main-layout" aria-label={t('diseasePageTitle')}>
         {/* Left card: Upload Leaf Image & Example Images */}
         <article className="dash-card pest-upload-card">
           <input
@@ -292,7 +442,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            aria-label="Upload leaf image dropzone"
+            aria-label={t('uploadLeafTitle')}
           >
             <span className="pest-dropzone__icon">
               <CloudUploadIcon size={52} />
@@ -315,7 +465,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
 
             {uploadedFileName && (
               <p className="pest-dropzone__filename" title={uploadedFileName}>
-                Selected: {uploadedFileName}
+                {lang === 'ta' ? `தேர்ந்தெடுத்தது: ${uploadedFileName}` : `Selected: ${uploadedFileName}`}
               </p>
             )}
           </div>
@@ -336,17 +486,18 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             <div className="pest-examples__list">
               {DISEASE_EXAMPLES.map((item) => {
                 const isActive = !uploadedPreviewUrl && selectedExampleId === item.id
+                const itemLabel = lang === 'ta' && item.ta ? item.ta.label : item.label
                 return (
                   <button
                     key={item.id}
                     type="button"
                     className={`pest-example-thumb ${isActive ? 'pest-example-thumb--active' : ''}`}
                     onClick={() => handleSelectExample(item.id)}
-                    aria-label={`Try example: ${item.label}`}
+                    aria-label={itemLabel}
                     aria-pressed={isActive}
-                    title={item.label}
+                    title={itemLabel}
                   >
-                    <img src={item.image} alt={item.label} />
+                    <img src={item.image} alt={itemLabel} />
                   </button>
                 )
               })}
@@ -474,7 +625,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
       </section>
 
       {/* Bottom 4-card info grid: Key Symptoms, Favourable Conditions, Impact, Prevention Tips */}
-      <section className="disease-bottom-grid" aria-label="Symptoms, conditions, impact, and prevention">
+      <section className="disease-bottom-grid" aria-label={t('keySymptoms')}>
         {/* 1. Key Symptoms */}
         <article className="dash-card disease-info-card">
           <div className="disease-info-card__banner">

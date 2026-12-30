@@ -1,4 +1,5 @@
 import os
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -8,9 +9,14 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from crop_production import router as crop_production_router
+BACKEND_DIR = Path(__file__).resolve().parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-ENV_PATH = Path(__file__).resolve().parent / ".env"
+from crop_production import router as crop_production_router
+from crop_recommendation import router as crop_recommendation_router
+
+ENV_PATH = BACKEND_DIR / ".env"
 load_dotenv(ENV_PATH)
 
 OPENWEATHER_URL = "https://api.openweathermap.org/data/2.5/weather"
@@ -103,6 +109,7 @@ app.add_middleware(
 )
 
 app.include_router(crop_production_router)
+app.include_router(crop_recommendation_router)
 
 
 def get_openweather_api_key() -> str:

@@ -14,6 +14,7 @@ import {
   getCalendarReminders,
 } from '../config/calendarNotes'
 import { getDistrictAlerts } from '../config/districts'
+import { trDistrict } from '../config/tamilData'
 import { useLanguage } from '../config/useLanguage'
 
 function getActiveDistrict() {
@@ -37,22 +38,24 @@ export default function TopHeader({
   onBack,
   showSearch = true,
 }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [isNotifOpen, setIsNotifOpen] = useState(false)
   const [calendarReminders, setCalendarReminders] = useState(() =>
-    getCalendarReminders(),
+    getCalendarReminders(undefined, lang),
   )
   const notifRef = useRef(null)
 
   useEffect(() => {
-    const syncReminders = () => setCalendarReminders(getCalendarReminders())
+    const syncReminders = () =>
+      setCalendarReminders(getCalendarReminders(undefined, lang))
+    syncReminders()
     window.addEventListener(CALENDAR_NOTES_EVENT, syncReminders)
     window.addEventListener('storage', syncReminders)
     return () => {
       window.removeEventListener(CALENDAR_NOTES_EVENT, syncReminders)
       window.removeEventListener('storage', syncReminders)
     }
-  }, [])
+  }, [lang])
 
   useEffect(() => {
     if (!isNotifOpen) return undefined
@@ -74,7 +77,7 @@ export default function TopHeader({
 
   const todayNotes = calendarReminders.filter((item) => item.isToday)
   const district = getActiveDistrict()
-  const districtAlerts = getDistrictAlerts(district)
+  const districtAlerts = getDistrictAlerts(district, null, lang)
   const totalCount = todayNotes.length + districtAlerts.length
 
   return (
@@ -196,7 +199,7 @@ export default function TopHeader({
                 )}
 
                 <div className="notifications-popover__section-title">
-                  {t('fieldAlertsRegion', { district })}
+                  {t('fieldAlertsRegion', { district: trDistrict(district, lang) })}
                 </div>
                 {districtAlerts.map((alert) => {
                   const Icon =

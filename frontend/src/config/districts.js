@@ -1,3 +1,5 @@
+import { trCrop, trDistrict, trWeatherCond } from './tamilData'
+
 export const TAMIL_NADU_DISTRICTS = [
   'Ariyalur',
   'Chengalpattu',
@@ -290,100 +292,196 @@ export function getTopCropsForDistrict(district) {
 
 const CROP_RISK_ADVISORY = {
   Rice: {
-    title: 'Disease Risk Alert',
-    detail: 'Higher chance of Brown Spot in rice',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Higher chance of Brown Spot in rice',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'நெல் பயிரில் பழுப்பு புள்ளி நோய் வாய்ப்பு அதிகம்',
+    },
     navTarget: 'disease',
   },
   Turmeric: {
-    title: 'Disease Risk Alert',
-    detail: 'Watch for Leaf Blotch in turmeric',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Watch for Leaf Blotch in turmeric',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'மஞ்சளில் இலைப்புள்ளி நோய் அறிகுறியை கவனிக்கவும்',
+    },
     navTarget: 'disease',
   },
   Coconut: {
-    title: 'Pest Risk Alert',
-    detail: 'Monitor coconut palms for Rugose Whitefly',
+    en: {
+      title: 'Pest Risk Alert',
+      detail: 'Monitor coconut palms for Rugose Whitefly',
+    },
+    ta: {
+      title: 'பூச்சி அபாய எச்சரிக்கை',
+      detail: 'தென்னையில் சுருள் வெள்ளை ஈ தாக்குதலைக் கவனிக்கவும்',
+    },
     navTarget: 'pest',
   },
   Maize: {
-    title: 'Pest Risk Alert',
-    detail: 'Check maize whorls for Fall Armyworm',
+    en: {
+      title: 'Pest Risk Alert',
+      detail: 'Check maize whorls for Fall Armyworm',
+    },
+    ta: {
+      title: 'பூச்சி அபாய எச்சரிக்கை',
+      detail: 'மக்காச்சோளத்தில் படைப்புழு தாக்குதலைக் கவனிக்கவும்',
+    },
     navTarget: 'pest',
   },
   Cotton: {
-    title: 'Pest Risk Alert',
-    detail: 'Scout cotton leaves for Silverleaf Whitefly',
+    en: {
+      title: 'Pest Risk Alert',
+      detail: 'Scout cotton leaves for Silverleaf Whitefly',
+    },
+    ta: {
+      title: 'பூச்சி அபாய எச்சரிக்கை',
+      detail: 'பருத்தி இலைகளில் வெள்ளை ஈ தாக்குதலைச் சோதிக்கவும்',
+    },
     navTarget: 'pest',
   },
   Sugarcane: {
-    title: 'Disease Risk Alert',
-    detail: 'Inspect sugarcane for Red Rot symptoms',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Inspect sugarcane for Red Rot symptoms',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'கரும்பில் செவ்வழுகல் நோய் அறிகுறியைச் சோதிக்கவும்',
+    },
     navTarget: 'disease',
   },
   Groundnut: {
-    title: 'Disease Risk Alert',
-    detail: 'Higher risk of Tikka Leaf Spot in groundnut',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Higher risk of Tikka Leaf Spot in groundnut',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'நிலக்கடலையில் டிக்கா இலைப்புள்ளி நோய் வாய்ப்பு அதிகம்',
+    },
     navTarget: 'disease',
   },
   Mango: {
-    title: 'Pest Risk Alert',
-    detail: 'Monitor mango panicles for Hopper activity',
+    en: {
+      title: 'Pest Risk Alert',
+      detail: 'Monitor mango panicles for Hopper activity',
+    },
+    ta: {
+      title: 'பூச்சி அபாய எச்சரிக்கை',
+      detail: 'மாம்பூக்களில் தத்துப்பூச்சி தாக்குதலைக் கண்காணிக்கவும்',
+    },
     navTarget: 'pest',
   },
   Banana: {
-    title: 'Disease Risk Alert',
-    detail: 'Watch banana leaves for Sigatoka Leaf Spot',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Watch banana leaves for Sigatoka Leaf Spot',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'வாழை இலைகளில் சிகடோகா இலைப்புள்ளி நோயைக் கவனிக்கவும்',
+    },
     navTarget: 'disease',
   },
   Chillies: {
-    title: 'Pest Risk Alert',
-    detail: 'Check chilli shoots for Thrips and Mites',
+    en: {
+      title: 'Pest Risk Alert',
+      detail: 'Check chilli shoots for Thrips and Mites',
+    },
+    ta: {
+      title: 'பூச்சி அபாய எச்சரிக்கை',
+      detail: 'மிளகாய் துளிர்களில் இலைப்பேன் & சிலந்தியைக் கவனிக்கவும்',
+    },
     navTarget: 'pest',
   },
   Tea: {
-    title: 'Disease Risk Alert',
-    detail: 'Monitor tea bushes for Blister Blight',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Monitor tea bushes for Blister Blight',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'தேயிலையில் கொப்புள நோய் அறிகுறியைக் கவனிக்கவும்',
+    },
     navTarget: 'disease',
   },
   Ragi: {
-    title: 'Disease Risk Alert',
-    detail: 'Watch ragi plots for Neck Blast',
+    en: {
+      title: 'Disease Risk Alert',
+      detail: 'Watch ragi plots for Neck Blast',
+    },
+    ta: {
+      title: 'நோய் அபாய எச்சரிக்கை',
+      detail: 'கேழ்வரகில் கழுத்து குலைநோய் தாக்குதலைக் கவனிக்கவும்',
+    },
     navTarget: 'disease',
   },
 }
 
-export function getDistrictAlerts(district = 'Erode', weather = null) {
+export function getDistrictAlerts(district = 'Erode', weather = null, lang = 'en') {
   const topCrops = getTopCropsForDistrict(district)
   const primaryCrop = topCrops[0]?.name || 'Rice'
   const advisory = CROP_RISK_ADVISORY[primaryCrop] || CROP_RISK_ADVISORY.Rice
+  const localizedAdvisory = advisory[lang] || advisory.en
+  const districtName = trDistrict(district, lang)
+  const cropName = trCrop(primaryCrop, lang)
 
-  let weatherTitle = 'Rainfall & Weather Update'
-  let weatherMessage = `Dry spell expected in ${district}. Plan light morning irrigation.`
+  let weatherTitle =
+    lang === 'ta' ? 'மழை & வானிலை தகவல்' : 'Rainfall & Weather Update'
+  let weatherMessage =
+    lang === 'ta'
+      ? `${districtName} பகுதியில் வறண்ட வானிலை எதிர்பார்ப்பு. காலை நீர்ப்பாசனம் திட்டமிடுங்கள்.`
+      : `Dry spell expected in ${districtName}. Plan light morning irrigation.`
 
   if (weather) {
     const rain = Number(weather.rainfall_mm || 0)
     const humidity = Number(weather.humidity_pct || 0)
     const temp = Number(weather.temp_c || 0)
+    const cond = trWeatherCond(weather.condition, lang)
 
     if (rain > 0) {
-      weatherTitle = 'Rainfall Alert'
-      weatherMessage = `Rain (${weather.rainfall_display}) in ${district}. Hold spraying and check drainage.`
+      weatherTitle = lang === 'ta' ? 'மழை எச்சரிக்கை' : 'Rainfall Alert'
+      weatherMessage =
+        lang === 'ta'
+          ? `${districtName} பகுதியில் மழை (${weather.rainfall_display}). மருந்து தெளிப்பை ஒத்திவைக்கவும்.`
+          : `Rain (${weather.rainfall_display}) in ${districtName}. Hold spraying and check drainage.`
     } else if (humidity >= 78) {
-      weatherTitle = 'Humidity Advisory'
-      weatherMessage = `High humidity (${weather.humidity_display}) in ${district}. Watch for fungal spots.`
+      weatherTitle = lang === 'ta' ? 'ஈரப்பத எச்சரிக்கை' : 'Humidity Advisory'
+      weatherMessage =
+        lang === 'ta'
+          ? `${districtName} பகுதியில் அதிக ஈரப்பதம் (${weather.humidity_display}). பூஞ்சை நோய்களைக் கவனிக்கவும்.`
+          : `High humidity (${weather.humidity_display}) in ${districtName}. Watch for fungal spots.`
     } else if (temp >= 33) {
-      weatherTitle = 'Heat & Irrigation Update'
-      weatherMessage = `Warm ${weather.temp_display} in ${district}. Irrigate early morning to reduce stress.`
+      weatherTitle =
+        lang === 'ta' ? 'வெப்பம் & பாசன தகவல்' : 'Heat & Irrigation Update'
+      weatherMessage =
+        lang === 'ta'
+          ? `${districtName} பகுதியில் ${weather.temp_display} வெப்பம். அதிகாலையில் நீர் பாய்ச்சவும்.`
+          : `Warm ${weather.temp_display} in ${districtName}. Irrigate early morning to reduce stress.`
     } else {
-      weatherTitle = 'Weather Update'
-      weatherMessage = `${weather.condition} (${weather.temp_display}, ${weather.humidity_display} RH) in ${district}.`
+      weatherTitle = lang === 'ta' ? 'வானிலை தகவல்' : 'Weather Update'
+      weatherMessage =
+        lang === 'ta'
+          ? `${districtName}: ${cond} (${weather.temp_display}, ஈரப்பதம் ${weather.humidity_display}).`
+          : `${cond} (${weather.temp_display}, ${weather.humidity_display} RH) in ${districtName}.`
     }
   }
 
   return [
     {
       id: 'district-risk',
-      title: advisory.title,
-      message: `${advisory.detail} across ${district} fields.`,
+      title: localizedAdvisory.title,
+      message:
+        lang === 'ta'
+          ? `${districtName} வயல்களில் ${localizedAdvisory.detail}.`
+          : `${localizedAdvisory.detail} across ${districtName} fields.`,
       tone: 'red',
       kind: 'warning',
       navTarget: advisory.navTarget,
@@ -398,8 +496,11 @@ export function getDistrictAlerts(district = 'Erode', weather = null) {
     },
     {
       id: 'district-fertilizer',
-      title: 'Fertilizer Reminder',
-      message: `Schedule balanced NPK for ${primaryCrop.toLowerCase()} in ${district}.`,
+      title: lang === 'ta' ? 'உர நினைவூட்டல்' : 'Fertilizer Reminder',
+      message:
+        lang === 'ta'
+          ? `${districtName} பகுதியில் ${cropName} பயிருக்கு சமச்சீர் NPK உரம் இடவும்.`
+          : `Schedule balanced NPK for ${cropName.toLowerCase()} in ${districtName}.`,
       tone: 'green',
       kind: 'info',
       navTarget: 'yield',

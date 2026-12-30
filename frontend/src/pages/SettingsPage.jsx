@@ -2,6 +2,7 @@ import { useState } from 'react'
 import TopHeader from '../components/TopHeader'
 import CustomSelect from '../components/CustomSelect'
 import { TAMIL_NADU_DISTRICTS } from '../config/districts'
+import { trDistrict, trSoil } from '../config/tamilData'
 import { useLanguage } from '../config/useLanguage'
 import {
   AgentIcon,
@@ -39,7 +40,7 @@ function loadSavedSettings() {
   }
 }
 
-function SelectField({ label, value, onChange, options, icon }) {
+function SelectField({ label, value, onChange, options, getOptionLabel, searchPlaceholder, emptyText, icon }) {
   return (
     <div className="yield-field">
       <span className="yield-field__label">{label}</span>
@@ -47,6 +48,9 @@ function SelectField({ label, value, onChange, options, icon }) {
         value={value}
         onChange={onChange}
         options={options}
+        getOptionLabel={getOptionLabel}
+        searchPlaceholder={searchPlaceholder}
+        emptyText={emptyText}
         icon={icon}
         ariaLabel={label}
       />
@@ -65,7 +69,7 @@ export default function SettingsPage({
   language = 'English',
   onLanguageChange,
 }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [settings, setSettings] = useState(() => ({
     ...loadSavedSettings(),
     district,
@@ -168,6 +172,9 @@ export default function SettingsPage({
               value={settings.district}
               onChange={handleSelectChange('district')}
               options={TAMIL_NADU_DISTRICTS}
+              getOptionLabel={(v) => trDistrict(v, lang)}
+              searchPlaceholder={lang === 'ta' ? 'தேடுக...' : 'Search...'}
+              emptyText={lang === 'ta' ? 'பொருத்தமில்லை' : 'No matches'}
               icon={<MapPinIcon size={15} />}
             />
             <label className="yield-field">
@@ -188,6 +195,7 @@ export default function SettingsPage({
               value={settings.soilType}
               onChange={handleSelectChange('soilType')}
               options={SOIL_TYPES}
+              getOptionLabel={(v) => trSoil(v, lang)}
             />
             <SelectField
               label={t('languageLabel')}

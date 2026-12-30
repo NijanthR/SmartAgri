@@ -53,6 +53,27 @@ const PEST_EXAMPLES = [
       peakPeriod: 'Monsoon and post-monsoon season.',
       ipm: 'Combine cultural, biological and chemical methods.',
     },
+    ta: {
+      label: 'படைப்புழு',
+      type: 'பூச்சி – கம்பளிப்புழு',
+      majorCrops: 'மக்காச்சோளம், நெல், சோளம்',
+      lifecycle: '~ 30 – 45 நாட்கள்',
+      severity: 'அதிகம்',
+      details:
+        'இலைகளைத் தின்று துளைகளையும் சேதத்தையும் ஏற்படுத்தி பயிர் மகசூலைக் கடுமையாகக் குறைக்கும் முக்கிய பூச்சி.',
+      controls: {
+        chemical: 'எமாமெக்டின் பென்சோயேட் அல்லது ஸ்பைனெட்டோரம் தெளிக்கவும்.',
+        monitoring: 'முன்கூட்டியே கண்டறிய இனக்கவர்ச்சிப் பொறி வைக்கவும்.',
+        cultural: 'கடுமையாக பாதிக்கப்பட்ட செடிகளை அகற்றி அழிக்கவும்.',
+        preventive: 'வயல் சுத்தம் மற்றும் பயிர் சுழற்சியைப் பின்பற்றவும்.',
+      },
+      keyInfo: {
+        symptoms: 'இலை துளைகள், சல்லடைத் தழும்புகள், இலை உதிர்வு.',
+        yieldLoss: '20 – 60% வரை மகசூல் இழப்பு.',
+        peakPeriod: 'பருவமழை மற்றும் பின்மழைக் காலம்.',
+        ipm: 'சாகுபடி, உயிரியல் மற்றும் ரசாயன முறைகளை இணைக்கவும்.',
+      },
+    },
   },
   {
     id: 'aphid',
@@ -77,6 +98,27 @@ const PEST_EXAMPLES = [
       yieldLoss: 'Up to 15 – 35% if untreated.',
       peakPeriod: 'Cool dry winter and early spring.',
       ipm: 'Conserve natural predators and use botanical sprays.',
+    },
+    ta: {
+      label: 'பழுப்பு அசுவினி',
+      type: 'பூச்சி – சாறு உறிஞ்சி',
+      majorCrops: 'நிலக்கடலை, பருத்தி, பயறுகள்',
+      lifecycle: '~ 20 – 30 நாட்கள்',
+      severity: 'மிதமானது',
+      details:
+        'இளம் தளிர்கள் மற்றும் இலை அடிப்பரப்பில் கூடி சாறு உறிஞ்சுவதால் இலை சுருண்டு மஞ்சளாகி வளர்ச்சி குன்றும்.',
+      controls: {
+        chemical: 'வேப்பெண்ணெய் (1500 ppm) அல்லது இமிடாக்ளோப்ரிட் தெளிக்கவும்.',
+        monitoring: 'வாரந்தோறும் இளம் இலைகளின் அடிப்பரப்பைச் சோதிக்கவும்.',
+        cultural: 'தாக்கப்பட்ட தளிர்கள் மற்றும் களைகளை அகற்றவும்.',
+        preventive: 'நன்மை செய்யும் வண்டுகளைப் பாதுகாத்து அதிக தழைச்சத்தைத் தவிர்க்கவும்.',
+      },
+      keyInfo: {
+        symptoms: 'இலை சுருளுதல், தேன்படலம் மற்றும் தளிர்கள் மஞ்சளாதல்.',
+        yieldLoss: 'கட்டுப்படுத்தாவிட்டால் 15 – 35% இழப்பு.',
+        peakPeriod: 'குளிர்ந்த வறண்ட குளிர்காலம்.',
+        ipm: 'இயற்கை எதிரிகளைப் பாதுகாத்து தாவரக் கரைசல் தெளிக்கவும்.',
+      },
     },
   },
   {
@@ -103,6 +145,27 @@ const PEST_EXAMPLES = [
       peakPeriod: 'Warm, dry weather conditions.',
       ipm: 'Pair sticky traps with selective nymph growth regulators.',
     },
+    ta: {
+      label: 'வெள்ளை ஈ',
+      type: 'பூச்சி – ஹெமிப்டெரா',
+      majorCrops: 'பருத்தி, தக்காளி, கத்திரி',
+      lifecycle: '~ 18 – 28 நாட்கள்',
+      severity: 'அதிகம்',
+      details:
+        'சாறு உறிஞ்சி செடியை பலவீனப்படுத்தும் சிறிய வெள்ளை இறக்கை பூச்சி; இலைச் சுருள் வைரஸையும் பரப்பும்.',
+      controls: {
+        chemical: 'ஸ்பைரோமெசிஃபென் அல்லது பைரிப்ராக்ஸிஃபென் தெளிக்கவும்.',
+        monitoring: 'பயிர் உயரத்தில் மஞ்சள் ஒட்டும் பொறிகள் வைக்கவும்.',
+        cultural: 'வைரஸ் தாக்கிய செடிகள் மற்றும் களைகளைப் பிடுங்கி அழிக்கவும்.',
+        preventive: 'பிரதிபலிப்பு மல்ச் மற்றும் ஆரோக்கியமான நாற்றுகளைப் பயன்படுத்தவும்.',
+      },
+      keyInfo: {
+        symptoms: 'வெளிறிய புள்ளிகள், கரும்பூஞ்சை மற்றும் இலைச் சுருள்.',
+        yieldLoss: 'வைரஸ் பரவலுடன் 25 – 50% இழப்பு.',
+        peakPeriod: 'வெப்பமான வறண்ட வானிலை.',
+        ipm: 'ஒட்டும் பொறிகளுடன் பூச்சி வளர்ச்சித் தடுப்பான்களை இணைக்கவும்.',
+      },
+    },
   },
   {
     id: 'grasshopper',
@@ -128,11 +191,32 @@ const PEST_EXAMPLES = [
       peakPeriod: 'Kharif / early monsoon vegetative stage.',
       ipm: 'Combine bund sanitation, light traps, and targeted sprays.',
     },
+    ta: {
+      label: 'நெல் வெட்டுக்கிளி',
+      type: 'பூச்சி – ஆர்த்தோப்டெரா',
+      majorCrops: 'நெல், மக்காச்சோளம், சிறுதானியம்',
+      lifecycle: '~ 45 – 60 நாட்கள்',
+      severity: 'மிதமானது',
+      details:
+        'இலை ஓரங்களை ஒழுங்கற்ற முறையில் கடித்து தின்று இளம் நெல் பயிர்களைச் சேதப்படுத்தும் பூச்சி.',
+      controls: {
+        chemical: 'குளோரான்ட்ரானிலிப்ரோல் அல்லது லாம்டா-சைஹாலோத்ரின் தெளிக்கவும்.',
+        monitoring: 'வாரந்தோறும் வரப்பு ஓரங்களில் வலை கொண்டு கண்காணிக்கவும்.',
+        cultural: 'முட்டைகளை அழிக்க புல் வரப்புகளை வெட்டி சுத்தம் செய்யவும்.',
+        preventive: 'கோடை ஆழ உழவு மூலம் முட்டைகளை அழிக்கவும்.',
+      },
+      keyInfo: {
+        symptoms: 'கடிக்கப்பட்ட இலை ஓரங்கள் மற்றும் வெட்டுண்ட தண்டுகள்.',
+        yieldLoss: 'தாக்குதல் காலத்தில் 10 – 30% இழப்பு.',
+        peakPeriod: 'சம்பா / ஆரம்ப பருவமழை வளர்ச்சிப் பருவம்.',
+        ipm: 'வரப்பு சுத்தம், விளக்குப் பொறி மற்றும் தெளிப்புகளை இணைக்கவும்.',
+      },
+    },
   },
 ]
 
 export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBack }) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const fileInputRef = useRef(null)
   const [selectedExampleId, setSelectedExampleId] = useState('armyworm')
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null)
@@ -148,8 +232,10 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
     }
   }, [uploadedPreviewUrl])
 
-  const activePrediction =
+  const activeBase =
     PEST_EXAMPLES.find((item) => item.id === selectedExampleId) || PEST_EXAMPLES[0]
+  const activePrediction =
+    lang === 'ta' && activeBase.ta ? { ...activeBase, ...activeBase.ta } : activeBase
 
   const previewSrc = uploadedPreviewUrl || activePrediction.image
 
@@ -157,11 +243,19 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
     if (!file) return
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png']
     if (!validTypes.includes(file.type)) {
-      setUploadError('Please select a JPG, JPEG, or PNG image.')
+      setUploadError(
+        lang === 'ta'
+          ? 'JPG, JPEG அல்லது PNG படத்தைத் தேர்ந்தெடுக்கவும்.'
+          : 'Please select a JPG, JPEG, or PNG image.',
+      )
       return
     }
     if (file.size > MAX_FILE_BYTES) {
-      setUploadError('File exceeds the 10 MB limit. Please choose a smaller image.')
+      setUploadError(
+        lang === 'ta'
+          ? 'கோப்பு 10 MB அளவை விட பெரியதாக உள்ளது.'
+          : 'File exceeds the 10 MB limit. Please choose a smaller image.',
+      )
       return
     }
     setUploadError('')
@@ -197,7 +291,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
   }
 
   return (
-    <main className="homepage pest-page" aria-label="Pest Detection">
+    <main className="homepage pest-page" aria-label={t('pestPageTitle')}>
       <TopHeader
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={onToggleSidebar}
@@ -209,7 +303,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
       />
 
       {/* Middle 2-column region: Upload card on left, Prediction + Control Measures stacked on right */}
-      <section className="pest-main-layout" aria-label="Pest upload and prediction results">
+      <section className="pest-main-layout" aria-label={t('pestPageTitle')}>
         {/* Left card: Upload & Example Images */}
         <article className="dash-card pest-upload-card">
           <input
@@ -239,7 +333,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            aria-label="Upload pest image dropzone"
+            aria-label={t('uploadPestTitle')}
           >
             <span className="pest-dropzone__icon">
               <CloudUploadIcon size={52} />
@@ -262,7 +356,7 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
 
             {uploadedFileName && (
               <p className="pest-dropzone__filename" title={uploadedFileName}>
-                Selected: {uploadedFileName}
+                {lang === 'ta' ? `தேர்ந்தெடுத்தது: ${uploadedFileName}` : `Selected: ${uploadedFileName}`}
               </p>
             )}
           </div>
@@ -283,17 +377,18 @@ export default function PestDetectionPage({ isSidebarOpen, onToggleSidebar, onBa
             <div className="pest-examples__list">
               {PEST_EXAMPLES.map((item) => {
                 const isActive = !uploadedPreviewUrl && selectedExampleId === item.id
+                const itemLabel = lang === 'ta' && item.ta ? item.ta.label : item.label
                 return (
                   <button
                     key={item.id}
                     type="button"
                     className={`pest-example-thumb ${isActive ? 'pest-example-thumb--active' : ''}`}
                     onClick={() => handleSelectExample(item.id)}
-                    aria-label={`Try example: ${item.label}`}
+                    aria-label={itemLabel}
                     aria-pressed={isActive}
-                    title={item.label}
+                    title={itemLabel}
                   >
-                    <img src={item.image} alt={item.label} />
+                    <img src={item.image} alt={itemLabel} />
                   </button>
                 )
               })}

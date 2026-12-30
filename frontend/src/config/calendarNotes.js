@@ -1,3 +1,5 @@
+import { SHORT_MONTHS_TA } from './tamilData'
+
 export const CALENDAR_NOTES_STORAGE_KEY = 'smartagri_calendar_notes_v1'
 export const CALENDAR_NOTES_EVENT = 'smartagri:calendar-notes-updated'
 
@@ -35,15 +37,20 @@ export function saveCalendarNotes(nextNotes) {
   }
 }
 
-function formatFriendlyDateLabel(dateKey, todayKey, tomorrowKey) {
-  if (dateKey === todayKey) return 'Today'
-  if (dateKey === tomorrowKey) return 'Tomorrow'
+function formatFriendlyDateLabel(dateKey, todayKey, tomorrowKey, lang = 'en') {
+  if (dateKey === todayKey) return lang === 'ta' ? 'இன்று' : 'Today'
+  if (dateKey === tomorrowKey) return lang === 'ta' ? 'நாளை' : 'Tomorrow'
   const [y, m, d] = dateKey.split('-').map(Number)
   if (!y || !m || !d) return dateKey
-  return `${SHORT_MONTHS[m - 1]} ${d}, ${y}`
+  const enMonth = SHORT_MONTHS[m - 1]
+  const monthLabel = lang === 'ta' ? SHORT_MONTHS_TA[enMonth] || enMonth : enMonth
+  return `${monthLabel} ${d}, ${y}`
 }
 
-export function getCalendarReminders(notesMap = loadSavedCalendarNotes()) {
+export function getCalendarReminders(
+  notesMap = loadSavedCalendarNotes(),
+  lang = 'en',
+) {
   const now = new Date()
   const todayKey = toDateKey(now.getFullYear(), now.getMonth(), now.getDate())
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
@@ -71,7 +78,7 @@ export function getCalendarReminders(notesMap = loadSavedCalendarNotes()) {
   return [...upcoming, ...past].map((item) => ({
     id: `cal-${item.dateKey}`,
     dateKey: item.dateKey,
-    dateLabel: formatFriendlyDateLabel(item.dateKey, todayKey, tomorrowKey),
+    dateLabel: formatFriendlyDateLabel(item.dateKey, todayKey, tomorrowKey, lang),
     isToday: item.dateKey === todayKey,
     isPast: item.dateKey < todayKey,
     text: item.text,
