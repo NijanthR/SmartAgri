@@ -9,9 +9,13 @@ __pycache__/
 backend/.venv/
 .venv/
 
-# Large un-compressed ML artifacts (> 100 MB GitHub limit; compressed .npz/.cbm are tracked)
+# Large un-compressed ML artifacts (> 100 MB GitHub limit; compressed .npz/.cbm/.onnx are tracked)
 *.pkl
+*.keras
+*.pth
 backend/models/**/*.pkl
+backend/models/**/*.keras
+backend/models/**/*.pth
 
 # Node
 frontend/node_modules/

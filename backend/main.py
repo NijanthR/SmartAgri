@@ -15,6 +15,9 @@ if str(BACKEND_DIR) not in sys.path:
 
 from crop_production import router as crop_production_router
 from crop_recommendation import router as crop_recommendation_router
+from disease_prediction import router as disease_prediction_router
+from pest_detection import router as pest_detection_router
+from ai_chat import router as ai_chat_router
 
 ENV_PATH = BACKEND_DIR / ".env"
 load_dotenv(ENV_PATH)
@@ -110,6 +113,9 @@ app.add_middleware(
 
 app.include_router(crop_production_router)
 app.include_router(crop_recommendation_router)
+app.include_router(disease_prediction_router)
+app.include_router(pest_detection_router)
+app.include_router(ai_chat_router)
 
 
 def get_openweather_api_key() -> str:

@@ -1,6 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import assistantIcon from '../assets/nav-assistant-icon.png'
 import { useLanguage } from '../config/useLanguage'
+import CustomSelect from './CustomSelect'
+import { BoltIcon } from './Icons'
+
+const GOOGLE_CHAT_MODELS = ['gemini-live-1', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']
+
+const NEXUS_CHAT_MODELS = [
+  'claude-haiku-5-5',
+  'qwen3-32b-v1',
+  'nova-lite',
+  'nova-micro',
+  'glm-4.7-flash',
+  'gemma-4-e2b',
+  'llama3-8b-instruct',
+  'mistral-7b-instruct',
+]
+
+const MODEL_LABELS = {
+  'gemini-live-1': 'Gemini Live 1 (Voice + Text)',
+  'gemini-3.5-flash': 'Gemini 3.5 Flash (Text)',
+  'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite (Text)',
+  'claude-haiku-5-5': 'Claude Haiku 5.5',
+  'qwen3-32b-v1': 'Qwen3 32B v1',
+  'nova-lite': 'Amazon Nova Lite',
+  'nova-micro': 'Amazon Nova Micro',
+  'glm-4.7-flash': 'GLM 4.7 Flash',
+  'gemma-4-e2b': 'Gemma 4 E2B',
+  'llama3-8b-instruct': 'Llama 3 8B Instruct',
+  'mistral-7b-instruct': 'Mistral 7B Instruct',
+}
 
 const INITIAL_MESSAGES_BY_LANG = {
   en: [
@@ -42,82 +71,119 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function buildSmartAgriReply(query, attachments = [], lang = 'en') {
-  const q = query.toLowerCase()
-  const hasImages = attachments.some((f) => f.isImage)
-  const fileNames = attachments.map((f) => f.name).join(', ')
-
-  if (lang === 'ta') {
-    if (attachments.length > 0 && !q) {
-      if (hasImages) {
-        return `உங்கள் படம் (${fileNames}) பெறப்பட்டது. இலைகளில் மஞ்சள் வளையத்துடன் பழுப்புப் புள்ளிகள் இருந்தால் மான்கோசெப் (0.25%) தெளிக்கவும். பயிர் பெயர் மற்றும் அறிகுறிகளைப் பகிர்ந்தால் துல்லியமான தீர்வு தருகிறேன்!`
+function readImageAsResizedBase64(file, maxSide = 768) {
+  return new Promise((resolve) => {
+    const img = new Image()
+    const tempUrl = URL.createObjectURL(file)
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1))
+        const w = Math.max(1, Math.round(img.width * scale))
+        const h = Math.max(1, Math.round(img.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          resolve(null)
+          return
+        }
+        ctx.drawImage(img, 0, 0, w, h)
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86)
+        resolve(dataUrl.split(',')[1] || null)
+      } catch {
+        resolve(null)
+      } finally {
+        URL.revokeObjectURL(tempUrl)
       }
-      return `உங்கள் கோப்பு (${fileNames}) பெறப்பட்டது. மண் pH, NPK உர அளவு அல்லது பருவப் பயிர் குறித்து எதைச் சரிபார்க்க வேண்டும் எனக் கூறவும்.`
     }
-
-    const prefix =
-      attachments.length > 0 ? `இணைக்கப்பட்ட கோப்பு (${fileNames}) பார்க்கப்பட்டது. ` : ''
-
-    if (q.includes('brown spot') || q.includes('disease') || q.includes('பழுப்பு') || q.includes('நோய்')) {
-      return `${prefix}நெல் பழுப்பு புள்ளி நோய்க்கு: மான்கோசெப் (0.25%) அல்லது கார்பென்டாசிம் (0.1%) தெளிக்கவும். சமச்சீர் பொட்டாஷ் உரமிட்டு நோயற்ற விதைகளை (CO 39, ADT 45) பயன்படுத்தவும்.`
+    img.onerror = () => {
+      URL.revokeObjectURL(tempUrl)
+      resolve(null)
     }
+    img.src = tempUrl
+  })
+}
 
-    if (q.includes('armyworm') || q.includes('pest') || q.includes('படைப்புழு') || q.includes('பூச்சி')) {
-      return `${prefix}படைப்புழு மற்றும் இலைப் பூச்சிகளுக்கு: ஏக்கருக்கு 5 இனக்கவர்ச்சிப் பொறி வைக்கவும்; எமாமெக்டின் பென்சோயேட் (0.4 கி/லி) அல்லது வேப்பங்கரைசல் குருத்தில் தெளிக்கவும்.`
+async function streamGeminiLiveChat(
+  { model, includeAudio, message, lang, district, history, attachments },
+  onEvent,
+) {
+  const payload = {
+    model,
+    message,
+    lang,
+    district,
+    history: history.map((m) => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      text: m.text || '',
+    })),
+    attachments: attachments.map((att) => ({
+      name: att.name,
+      mime_type: att.mimeType || 'application/octet-stream',
+      data_base64: att.dataBase64 || null,
+      text_content: att.textContent || null,
+    })),
+    include_audio: includeAudio,
+  }
+
+  const isLocalHost =
+    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  const endpoints = isLocalHost
+    ? ['http://127.0.0.1:8000/api/chat-stream', '/api/chat-stream']
+    : ['/api/chat-stream', 'http://127.0.0.1:8000/api/chat-stream']
+  let lastError = null
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!res.ok || !res.body) {
+        lastError = new Error(`Chat API responded with ${res.status}`)
+        continue
+      }
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let receivedContent = false
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() || ''
+        for (const line of lines) {
+          const trimmed = line.trim()
+          if (!trimmed) continue
+          const evt = JSON.parse(trimmed)
+          if (evt.type === 'text' || evt.type === 'audio') {
+            receivedContent = true
+          }
+          onEvent(evt)
+        }
+      }
+      if (buffer.trim()) {
+        const evt = JSON.parse(buffer.trim())
+        if (evt.type === 'text' || evt.type === 'audio') {
+          receivedContent = true
+        }
+        onEvent(evt)
+      }
+      if (!receivedContent) {
+        lastError = new Error('Empty stream from Gemini Live 1')
+        continue
+      }
+      return
+    } catch (err) {
+      lastError = err
     }
-
-    if (q.includes('npk') || q.includes('உரம்') || q.includes('அட்டவணை') || q.includes('தழைச்சத்து')) {
-      return `${prefix}நெல் NPK பரிந்துரை (120:60:60 கிலோ/ஹெ): 100% மணிச்சத்து + 50% சாம்பல் + 25% தழைச்சத்தை அடியுரமாகவும், மீதி தழைச்சத்தை தூர்கட்டும் மற்றும் கதிர் உருவாகும் பருவத்திலும் பிரித்து இடவும்.`
-    }
-
-    if (q.includes('rabi') || q.includes('ரபி') || q.includes('பயிர்') || q.includes('தமிழ்நாடு')) {
-      return `${prefix}ஈரோடு / கோவை வண்டல் கலந்த மண்ணிற்கு (pH 6.5–7.2): நெல் (94%), நிலக்கடலை (89%), மக்காச்சோளம் (86%) சிறந்த மகசூல் தரும்.`
-    }
-
-    return `${prefix}உங்கள் பண்ணை விவரங்களின்படி, காலையில் பயிர்களைக் கண்காணித்து மண் pH 6.0–7.3 அளவில் பேணவும். நோய் கணிப்பு அல்லது பூச்சி கண்டறிதல் பக்கத்தில் இலைப் படத்தைப் பதிவேற்றி உடனடி பரிசோதனையும் செய்யலாம்!`
   }
-
-  if (attachments.length > 0 && !q) {
-    if (hasImages) {
-      return `I received your image (${fileNames}). Leaf color and surface texture look ready for inspection — check for brown lesions with yellow halos (apply Mancozeb 0.25% if fungal spots appear) or larval feeding holes. Tell me the crop name and symptoms for a targeted treatment plan!`
-    }
-    return `I received your file (${fileNames}). Share which parameter you'd like me to review — such as soil pH, NPK dosage, rainfall, or seasonal crop suitability — and I'll give tailored recommendations.`
-  }
-
-  const filePrefix =
-    attachments.length > 0
-      ? `Reviewed attached ${hasImages ? 'photo' : 'file'} (${fileNames}). `
-      : ''
-
-  if (q.includes('brown spot') || q.includes('disease') || q.includes('fung')) {
-    return `${filePrefix}For Rice Brown Spot (fungal): Spray Mancozeb (0.25%) or Carbendazim (0.1%) at early symptom stage. Maintain balanced potassium levels, avoid water stress, and use certified disease-free seeds (e.g., CO 39 or ADT 45).`
-  }
-
-  if (q.includes('armyworm') || q.includes('pest') || q.includes('caterpillar') || q.includes('aphid') || q.includes('whitefly')) {
-    return `${filePrefix}For Fall Armyworm & leaf pests: Install pheromone traps (12/ha) for early monitoring, apply Neem formulation (Azadirachtin 1500 ppm) on early instars, or spray Emamectin benzoate (0.4 g/L) / Spinetoram directed into the leaf whorl.`
-  }
-
-  if (q.includes('npk') || q.includes('fertiliz') || q.includes('urea') || q.includes('nitrogen')) {
-    return `${filePrefix}Recommended Paddy NPK schedule (120:60:60 kg/ha): Apply 100% P and 50% K + 25% N as basal dose, 50% N at active tillering (25–30 DAT), and remaining 25% N + 50% K at panicle initiation.`
-  }
-
-  if (q.includes('rabi') || q.includes('kharif') || q.includes('recommend') || q.includes('crop') || q.includes('tamil nadu')) {
-    return `${filePrefix}For Loamy soils in Coimbatore / Erode (pH 6.5–7.2): Rice (94% suitability), Groundnut (89%), and Maize (86%) perform strongly. Ensure good drainage and 700–1,000 mm seasonal moisture.`
-  }
-
-  if (q.includes('yield') || q.includes('profit') || q.includes('harvest')) {
-    return `${filePrefix}To boost grain yield above the 3,920 kg/ha district average: maintain optimal plant spacing (20×15 cm), split nitrogen into 3 stages, keep soil pH between 6.0 and 7.2, and scout weekly during humid spells.`
-  }
-
-  if (q.includes('weather') || q.includes('rain') || q.includes('irrigat')) {
-    return `${filePrefix}Current Erode field conditions are 28°C (Partly Cloudy, 68% humidity) with low rainfall expected next week. Schedule light irrigation in the early morning and monitor rice plots for foliar spots.`
-  }
-
-  return `${filePrefix}Based on your farm profile, I recommend checking leaf health early in the morning, maintaining soil pH between 6.0 and 7.3, and splitting fertilizer applications. You can also attach a leaf photo or use Disease Prediction and Pest Detection for an instant scan!`
+  throw lastError || new Error('Unable to reach FastAPI Gemini Live backend')
 }
 
 const FAB_POS_KEY = 'smartagri_ai_fab_pos_v1'
-const SETTINGS_STORAGE_KEY = 'smartagri_settings_v1'
 
 function loadFabPos() {
   try {
@@ -129,33 +195,72 @@ function loadFabPos() {
   return null
 }
 
-function getSpeechLocale() {
-  try {
-    const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (String(parsed?.language || '').toLowerCase().includes('tamil')) {
-        return 'ta-IN'
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return 'en-IN'
-}
-
 function formatCurrentTime() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
-export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
+function resampleAndEncodePcm16(float32Data, inputRate, targetRate = 16000) {
+  let samples = float32Data
+  if (inputRate !== targetRate && inputRate > 0) {
+    const ratio = inputRate / targetRate
+    const outLen = Math.max(1, Math.floor(float32Data.length / ratio))
+    samples = new Float32Array(outLen)
+    for (let i = 0; i < outLen; i += 1) {
+      const pos = i * ratio
+      const idx = Math.floor(pos)
+      const frac = pos - idx
+      const a = float32Data[idx] ?? 0
+      const b = float32Data[Math.min(idx + 1, float32Data.length - 1)] ?? a
+      samples[i] = a + (b - a) * frac
+    }
+  }
+  const pcm16 = new Int16Array(samples.length)
+  for (let i = 0; i < samples.length; i += 1) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff
+  }
+  const bytes = new Uint8Array(pcm16.buffer)
+  let binary = ''
+  const chunkSize = 0x8000
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize))
+  }
+  return window.btoa(binary)
+}
+
+function decodePcm24kToFloat32(b64) {
+  const binary = window.atob(b64)
+  const len = binary.length
+  const bytes = new Uint8Array(len)
+  for (let i = 0; i < len; i += 1) {
+    bytes[i] = binary.charCodeAt(i)
+  }
+  const pcm16 = new Int16Array(bytes.buffer)
+  const float32 = new Float32Array(pcm16.length)
+  for (let i = 0; i < pcm16.length; i += 1) {
+    float32[i] = pcm16[i] / 32768.0
+  }
+  return float32
+}
+
+function parseSampleRateFromMime(mimeType = '') {
+  const match = /rate=(\d+)/i.exec(mimeType)
+  return match ? parseInt(match[1], 10) : 24000
+}
+
+export default function AiAssistantSidebar({ isOpen, onOpen, onClose, district = 'Erode' }) {
   const { lang, t } = useLanguage()
+  const [provider, setProvider] = useState('google')
+  const [selectedModel, setSelectedModel] = useState('gemini-live-1')
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [selectedFiles, setSelectedFiles] = useState([])
   const [isListening, setIsListening] = useState(false)
+  const [voiceConnecting, setVoiceConnecting] = useState(false)
+  const [voicePhase, setVoicePhase] = useState('idle')
   const [voiceNotice, setVoiceNotice] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const [playingAudioId, setPlayingAudioId] = useState(null)
 
   const welcomeMessage =
     (INITIAL_MESSAGES_BY_LANG[lang] || INITIAL_MESSAGES_BY_LANG.en)[0]
@@ -165,9 +270,23 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
   const fileInputRef = useRef(null)
-  const recognitionRef = useRef(null)
+  const audioRef = useRef(null)
+  const autoAudioCtxRef = useRef(null)
+  const autoSourcesRef = useRef(new Set())
+  const autoNextTimeRef = useRef(0)
   const blobUrlsRef = useRef([])
-  const replyTimerRef = useRef(null)
+  const liveWsRef = useRef(null)
+  const liveReadyRef = useRef(false)
+  const micStreamRef = useRef(null)
+  const captureCtxRef = useRef(null)
+  const sourceNodeRef = useRef(null)
+  const silentGainRef = useRef(null)
+  const processorRef = useRef(null)
+  const playbackCtxRef = useRef(null)
+  const nextPlayTimeRef = useRef(0)
+  const activeSourcesRef = useRef(new Set())
+  const liveUserMsgIdRef = useRef(null)
+  const liveBotMsgIdRef = useRef(null)
   const fabRef = useRef(null)
   const dragRef = useRef(null)
   const movedRef = useRef(false)
@@ -208,7 +327,8 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
   }
 
   const handlePointerDown = (e) => {
-    if (e.button !== undefined && e.button !== 0) return
+    if (e.target.closest('.ai-fab-mic')) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
     const rect = fabRef.current.getBoundingClientRect()
     dragRef.current = {
       offsetX: e.clientX - rect.left,
@@ -221,7 +341,6 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
       posRef.current.current = rect.top
       posRef.current.target = rect.top
     }
-    fabRef.current.setPointerCapture(e.pointerId)
   }
 
   const handlePointerMove = (e) => {
@@ -233,6 +352,11 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
     if (!movedRef.current) {
       movedRef.current = true
       setIsDragging(true)
+      try {
+        fabRef.current?.setPointerCapture?.(e.pointerId)
+      } catch {
+        // ignore
+      }
     }
     posRef.current.target = clampY(e.clientY - d.offsetY)
     startAnimation()
@@ -241,7 +365,9 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
   const handlePointerUp = (e) => {
     if (!dragRef.current) return
     dragRef.current = null
-    fabRef.current?.releasePointerCapture?.(e.pointerId)
+    if (fabRef.current?.hasPointerCapture?.(e.pointerId)) {
+      fabRef.current.releasePointerCapture(e.pointerId)
+    }
     setIsDragging(false)
     if (movedRef.current && posRef.current.target !== null) {
       try {
@@ -252,6 +378,9 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
       } catch {
         // ignore
       }
+      window.setTimeout(() => {
+        movedRef.current = false
+      }, 0)
     }
   }
 
@@ -285,13 +414,88 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const clearPlaybackQueue = () => {
+    activeSourcesRef.current.forEach((src) => {
+      try {
+        src.stop()
+      } catch {
+        // ignore
+      }
+    })
+    activeSourcesRef.current.clear()
+    if (playbackCtxRef.current) {
+      nextPlayTimeRef.current = playbackCtxRef.current.currentTime
+    } else {
+      nextPlayTimeRef.current = 0
+    }
+  }
+
+  const cleanupVoiceResources = () => {
+    liveReadyRef.current = false
+    if (processorRef.current) {
+      try {
+        processorRef.current.disconnect()
+      } catch {
+        // ignore
+      }
+      processorRef.current.onaudioprocess = null
+      processorRef.current = null
+    }
+    if (sourceNodeRef.current) {
+      try {
+        sourceNodeRef.current.disconnect()
+      } catch {
+        // ignore
+      }
+      sourceNodeRef.current = null
+    }
+    if (silentGainRef.current) {
+      try {
+        silentGainRef.current.disconnect()
+      } catch {
+        // ignore
+      }
+      silentGainRef.current = null
+    }
+    if (captureCtxRef.current) {
+      captureCtxRef.current.close().catch(() => { })
+      captureCtxRef.current = null
+    }
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((tr) => tr.stop())
+      micStreamRef.current = null
+    }
+    clearPlaybackQueue()
+    if (playbackCtxRef.current) {
+      playbackCtxRef.current.close().catch(() => { })
+      playbackCtxRef.current = null
+    }
+    if (liveWsRef.current) {
+      const ws = liveWsRef.current
+      liveWsRef.current = null
+      try {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'stop' }))
+        }
+        ws.close()
+      } catch {
+        // ignore
+      }
+    }
+    liveUserMsgIdRef.current = null
+    liveBotMsgIdRef.current = null
+  }
+
+  const stopLiveVoiceSession = () => {
+    cleanupVoiceResources()
+    setVoiceConnecting(false)
+    setIsListening(false)
+    setVoicePhase('idle')
+  }
+
   useEffect(() => {
     if (isOpen) {
       inputRef.current?.focus()
-    } else if (recognitionRef.current) {
-      recognitionRef.current.abort()
-      recognitionRef.current = null
-      setIsListening(false)
     }
   }, [isOpen])
 
@@ -299,52 +503,159 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isTyping])
 
+  const stopAudioPlayback = () => {
+    autoSourcesRef.current.forEach((src) => {
+      try {
+        src.stop()
+      } catch {
+        // ignore
+      }
+    })
+    autoSourcesRef.current.clear()
+    if (autoAudioCtxRef.current) {
+      autoNextTimeRef.current = autoAudioCtxRef.current.currentTime
+    } else {
+      autoNextTimeRef.current = 0
+    }
+    if (audioRef.current) {
+      audioRef.current.pause()
+      audioRef.current = null
+    }
+    setPlayingAudioId(null)
+  }
+
+  const handleCloseDrawer = () => {
+    onClose()
+  }
+
   useEffect(() => {
     if (!isOpen) return undefined
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose()
+        handleCloseDrawer()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
   useEffect(() => {
     const urls = blobUrlsRef.current
+    const autoSources = autoSourcesRef.current
     return () => {
-      if (replyTimerRef.current) {
-        window.clearTimeout(replyTimerRef.current)
+      cleanupVoiceResources()
+      autoSources.forEach((src) => {
+        try {
+          src.stop()
+        } catch {
+          // ignore
+        }
+      })
+      autoSources.clear()
+      if (autoAudioCtxRef.current) {
+        autoAudioCtxRef.current.close().catch(() => { })
+        autoAudioCtxRef.current = null
       }
-      if (recognitionRef.current) {
-        recognitionRef.current.abort()
+      if (audioRef.current) {
+        audioRef.current.pause()
+        audioRef.current = null
       }
       urls.forEach((url) => URL.revokeObjectURL(url))
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const scheduleAutoPcmChunk = (msgId, b64Audio, mimeType) => {
+    const ctx = autoAudioCtxRef.current
+    if (!ctx || !b64Audio) return
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => { })
+    }
+    const sampleRate = parseSampleRateFromMime(mimeType)
+    const samples = decodePcm24kToFloat32(b64Audio)
+    if (samples.length === 0) return
+
+    const buffer = ctx.createBuffer(1, samples.length, sampleRate)
+    buffer.copyToChannel(samples, 0)
+    const src = ctx.createBufferSource()
+    src.buffer = buffer
+    src.connect(ctx.destination)
+
+    const now = ctx.currentTime
+    const startAt = Math.max(now, autoNextTimeRef.current)
+    src.start(startAt)
+    autoNextTimeRef.current = startAt + buffer.duration
+    autoSourcesRef.current.add(src)
+    setPlayingAudioId(msgId)
+    src.onended = () => {
+      autoSourcesRef.current.delete(src)
+      if (autoSourcesRef.current.size === 0) {
+        setPlayingAudioId((prev) => (prev === msgId ? null : prev))
+      }
+    }
+  }
+
+  const handleToggleAudio = (msg) => {
+    const chunks = msg.pcmChunks
+    if (!Array.isArray(chunks) || chunks.length === 0) return
+    if (playingAudioId === msg.id) {
+      stopAudioPlayback()
+      return
+    }
+    stopAudioPlayback()
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (AudioCtx && (!autoAudioCtxRef.current || autoAudioCtxRef.current.state === 'closed')) {
+      autoAudioCtxRef.current = new AudioCtx()
+    }
+    const ctx = autoAudioCtxRef.current
+    if (!ctx) return
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => { })
+    }
+    autoNextTimeRef.current = ctx.currentTime
+    for (const ch of chunks) {
+      scheduleAutoPcmChunk(msg.id, ch.data, ch.mimeType)
+    }
+  }
 
   const handleOpenFilePicker = () => {
     fileInputRef.current?.click()
   }
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const files = Array.from(e.target.files || [])
     if (files.length === 0) return
 
-    const mapped = files.map((file, idx) => {
-      const isImage = file.type.startsWith('image/')
-      const previewUrl = isImage ? URL.createObjectURL(file) : null
-      if (previewUrl) {
-        blobUrlsRef.current.push(previewUrl)
-      }
-      return {
-        id: `${Date.now()}-${idx}-${file.name}`,
-        name: file.name,
-        sizeLabel: formatFileSize(file.size),
-        isImage,
-        previewUrl,
-      }
-    })
+    const mapped = await Promise.all(
+      files.map(async (file, idx) => {
+        const isImage = file.type.startsWith('image/')
+        const previewUrl = isImage ? URL.createObjectURL(file) : null
+        if (previewUrl) {
+          blobUrlsRef.current.push(previewUrl)
+        }
+        let dataBase64 = null
+        let textContent = null
+        if (isImage) {
+          dataBase64 = await readImageAsResizedBase64(file)
+        } else if (
+          file.size <= 200 * 1024 &&
+          (file.type.startsWith('text/') || /\.(csv|txt|json)$/i.test(file.name))
+        ) {
+          textContent = await file.text().catch(() => null)
+        }
+        return {
+          id: `${Date.now()}-${idx}-${file.name}`,
+          name: file.name,
+          mimeType: isImage ? 'image/jpeg' : file.type || 'application/octet-stream',
+          sizeLabel: formatFileSize(file.size),
+          isImage,
+          previewUrl,
+          dataBase64,
+          textContent,
+        }
+      }),
+    )
 
     setSelectedFiles((prev) => [...prev, ...mapped])
     e.target.value = ''
@@ -355,71 +666,263 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
     setSelectedFiles((prev) => prev.filter((item) => item.id !== fileId))
   }
 
-  const handleToggleVoice = () => {
-    if (isListening) {
-      recognitionRef.current?.stop()
-      setIsListening(false)
+  const appendLiveTranscript = (speaker, deltaText) => {
+    if (!deltaText) return
+    if (speaker === 'user') {
+      // Starting a new user speech turn seals any prior bot bubble
+      liveBotMsgIdRef.current = null
+      if (!liveUserMsgIdRef.current) {
+        const nextId = `live-u-${Date.now()}`
+        liveUserMsgIdRef.current = nextId
+        setMessages((prev) => [
+          ...prev,
+          { id: nextId, role: 'user', text: deltaText, time: formatCurrentTime() },
+        ])
+      } else {
+        const targetId = liveUserMsgIdRef.current
+        setMessages((prev) =>
+          prev.map((m) => (m.id === targetId ? { ...m, text: `${m.text}${deltaText}` } : m)),
+        )
+      }
       return
     }
 
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      setVoiceNotice('Voice input is not supported in this browser. Try Chrome or Edge.')
-      return
-    }
-
-    try {
-      const recognition = new SpeechRecognition()
-      recognition.lang = getSpeechLocale()
-      recognition.interimResults = true
-      recognition.continuous = false
-
-      const prefix = inputValue.trim() ? `${inputValue.trim()} ` : ''
-
-      recognition.onstart = () => {
-        setVoiceNotice('')
-        setIsListening(true)
-      }
-
-      recognition.onresult = (event) => {
-        let transcript = ''
-        for (let i = 0; i < event.results.length; i += 1) {
-          transcript += event.results[i][0].transcript
-        }
-        setInputValue(`${prefix}${transcript}`.trimStart())
-      }
-
-      recognition.onerror = (event) => {
-        setIsListening(false)
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setVoiceNotice('Microphone access blocked. Please allow mic permission.')
-        } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-          setVoiceNotice('Could not capture voice. Please try again.')
-        }
-      }
-
-      recognition.onend = () => {
-        setIsListening(false)
-        recognitionRef.current = null
-        inputRef.current?.focus()
-      }
-
-      recognitionRef.current = recognition
-      recognition.start()
-    } catch {
-      setIsListening(false)
-      setVoiceNotice('Unable to start microphone.')
+    // AI began speaking back -> seal user bubble for this turn
+    liveUserMsgIdRef.current = null
+    if (!liveBotMsgIdRef.current) {
+      const nextId = `live-a-${Date.now()}`
+      liveBotMsgIdRef.current = nextId
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId, role: 'assistant', text: deltaText, time: formatCurrentTime() },
+      ])
+    } else {
+      const targetId = liveBotMsgIdRef.current
+      setMessages((prev) =>
+        prev.map((m) => (m.id === targetId ? { ...m, text: `${m.text}${deltaText}` } : m)),
+      )
     }
   }
 
-  const sendQuestion = (rawText, attachmentsToSend = []) => {
+  const enqueuePcmPlayback = (b64Audio, mimeType) => {
+    const playCtx = playbackCtxRef.current
+    if (!playCtx) return
+    if (playCtx.state === 'suspended') {
+      playCtx.resume().catch(() => { })
+    }
+    const sampleRate = parseSampleRateFromMime(mimeType)
+    const samples = decodePcm24kToFloat32(b64Audio)
+    if (samples.length === 0) return
+
+    const buffer = playCtx.createBuffer(1, samples.length, sampleRate)
+    buffer.copyToChannel(samples, 0)
+    const src = playCtx.createBufferSource()
+    src.buffer = buffer
+    src.connect(playCtx.destination)
+
+    const now = playCtx.currentTime
+    const startAt = Math.max(now, nextPlayTimeRef.current)
+    src.start(startAt)
+    nextPlayTimeRef.current = startAt + buffer.duration
+    activeSourcesRef.current.add(src)
+    src.onended = () => {
+      activeSourcesRef.current.delete(src)
+    }
+  }
+
+  const handleToggleVoice = async () => {
+    if (isListening || voiceConnecting) {
+      stopLiveVoiceSession()
+      setVoiceNotice('')
+      return
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setVoiceNotice(
+        lang === 'ta'
+          ? 'இந்த உலாவியில் மைக்ரோஃபோன் ஆதரிக்கப்படவில்லை.'
+          : 'Microphone access is not supported in this browser.',
+      )
+      return
+    }
+
+    setVoiceNotice('')
+    setVoiceConnecting(true)
+    stopAudioPlayback()
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    // Create and resume both AudioContexts directly inside user click gesture
+    const playCtx = new AudioCtx()
+    const capCtx = new AudioCtx()
+    playbackCtxRef.current = playCtx
+    captureCtxRef.current = capCtx
+    nextPlayTimeRef.current = playCtx.currentTime
+    await playCtx.resume().catch(() => { })
+    await capCtx.resume().catch(() => { })
+
+    let stream = null
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+        video: false,
+      })
+    } catch {
+      stopLiveVoiceSession()
+      setVoiceNotice(
+        lang === 'ta'
+          ? 'மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. உலாவியில் அனுமதிக்கவும்.'
+          : 'Microphone access blocked. Please allow mic permission.',
+      )
+      return
+    }
+
+    micStreamRef.current = stream
+    const sourceNode = capCtx.createMediaStreamSource(stream)
+    const processor = capCtx.createScriptProcessor(4096, 1, 1)
+    const silentGain = capCtx.createGain()
+    silentGain.gain.value = 0
+
+    sourceNodeRef.current = sourceNode
+    processorRef.current = processor
+    silentGainRef.current = silentGain
+
+    processor.onaudioprocess = (audioEvent) => {
+      if (!liveReadyRef.current || !liveWsRef.current || liveWsRef.current.readyState !== WebSocket.OPEN) {
+        return
+      }
+      const inputFloat = audioEvent.inputBuffer.getChannelData(0)
+      let peak = 0
+      for (let i = 0; i < inputFloat.length; i += 8) {
+        const abs = Math.abs(inputFloat[i])
+        if (abs > peak) peak = abs
+      }
+      if (peak > 0.015) {
+        setVoicePhase((prev) => (prev === 'speaking' ? prev : 'hearing'))
+      }
+      const b64 = resampleAndEncodePcm16(inputFloat, capCtx.sampleRate, 16000)
+      liveWsRef.current.send(JSON.stringify({ type: 'audio', data: b64 }))
+    }
+
+    sourceNode.connect(processor)
+    processor.connect(silentGain)
+    silentGain.connect(capCtx.destination)
+
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const query = `lang=${encodeURIComponent(lang)}&district=${encodeURIComponent(district)}`
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    const wsUrls = isLocalHost
+      ? [
+        `ws://127.0.0.1:8000/api/live-voice?${query}`,
+        `${proto}//${window.location.host}/api/live-voice?${query}`,
+      ]
+      : [
+        `${proto}//${window.location.host}/api/live-voice?${query}`,
+        `ws://127.0.0.1:8000/api/live-voice?${query}`,
+      ]
+
+    const connectSocket = (idx) => {
+      if (idx >= wsUrls.length) {
+        stopLiveVoiceSession()
+        setVoiceNotice(
+          lang === 'ta'
+            ? 'Gemini Live 1 குரல் சர்வரை (port 8000) இணைக்க முடியவில்லை.'
+            : 'Unable to connect to Gemini Live 1 voice server (port 8000).',
+        )
+        return
+      }
+
+      const ws = new WebSocket(wsUrls[idx])
+      let opened = false
+      liveWsRef.current = ws
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data)
+          if (msg.type === 'ready') {
+            opened = true
+            liveReadyRef.current = true
+            capCtx.resume().catch(() => { })
+            playCtx.resume().catch(() => { })
+            setVoiceConnecting(false)
+            setIsListening(true)
+            setVoicePhase('listening')
+            return
+          }
+
+          if (msg.type === 'input_transcript') {
+            setVoicePhase('hearing')
+            appendLiveTranscript('user', msg.text)
+          } else if (msg.type === 'output_transcript') {
+            setVoicePhase('speaking')
+            appendLiveTranscript('assistant', msg.text)
+          } else if (msg.type === 'audio' && msg.data) {
+            setVoicePhase('speaking')
+            enqueuePcmPlayback(msg.data, msg.mimeType)
+          } else if (msg.type === 'interrupted') {
+            clearPlaybackQueue()
+            setVoicePhase('listening')
+          } else if (msg.type === 'turn_complete') {
+            liveUserMsgIdRef.current = null
+            liveBotMsgIdRef.current = null
+            setVoicePhase('listening')
+          } else if (msg.type === 'error') {
+            setVoiceNotice(msg.message || 'Voice session error.')
+          }
+        } catch {
+          // ignore malformed frame
+        }
+      }
+
+      ws.onerror = () => {
+        if (!opened) {
+          try {
+            ws.close()
+          } catch {
+            // ignore
+          }
+          connectSocket(idx + 1)
+        }
+      }
+
+      ws.onclose = () => {
+        if (liveWsRef.current === ws) {
+          if (!opened && idx + 1 < wsUrls.length) {
+            connectSocket(idx + 1)
+          } else {
+            stopLiveVoiceSession()
+          }
+        }
+      }
+    }
+
+    connectSocket(0)
+  }
+
+  const sendQuestion = async (rawText, attachmentsToSend = []) => {
     const trimmed = rawText.trim()
     if ((!trimmed && attachmentsToSend.length === 0) || isTyping) return
 
-    if (isListening) {
-      recognitionRef.current?.stop()
-      setIsListening(false)
+    if (isListening || voiceConnecting) {
+      stopLiveVoiceSession()
+    }
+    stopAudioPlayback()
+
+    // Unlock Web Audio inside the user's send/click gesture for simultaneous voice output
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (AudioCtx) {
+      if (!autoAudioCtxRef.current || autoAudioCtxRef.current.state === 'closed') {
+        autoAudioCtxRef.current = new AudioCtx()
+      }
+      if (autoAudioCtxRef.current.state === 'suspended') {
+        autoAudioCtxRef.current.resume().catch(() => { })
+      }
+      autoNextTimeRef.current = autoAudioCtxRef.current.currentTime
     }
 
     const userMsg = {
@@ -430,22 +933,115 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
       time: formatCurrentTime(),
     }
 
+    const priorHistory = messages
+    const activeModelId = selectedModel
+    const activeModelLabel = MODEL_LABELS[activeModelId] || activeModelId
+    const voiceEnabledForTurn = activeModelId === 'gemini-live-1'
+    const botMsgId = `bot-${Date.now()}`
+    let botCreated = false
+    const streamedChunks = []
+
     setMessages((prev) => [...prev, userMsg])
     setInputValue('')
     setSelectedFiles([])
     setVoiceNotice('')
     setIsTyping(true)
 
-    replyTimerRef.current = window.setTimeout(() => {
-      const botMsg = {
-        id: `bot-${Date.now()}`,
-        role: 'assistant',
-        text: buildSmartAgriReply(trimmed, attachmentsToSend, lang),
-        time: formatCurrentTime(),
+    try {
+      await streamGeminiLiveChat(
+        {
+          model: activeModelId,
+          includeAudio: voiceEnabledForTurn,
+          message: trimmed,
+          lang,
+          district,
+          history: priorHistory,
+          attachments: attachmentsToSend,
+        },
+        (evt) => {
+          if (evt.type === 'error') {
+            throw new Error(evt.message || 'Model stream failed')
+          }
+
+          if (evt.type === 'text' && evt.delta) {
+            if (!botCreated) {
+              botCreated = true
+              setIsTyping(false)
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: botMsgId,
+                  role: 'assistant',
+                  text: evt.delta,
+                  modelLabel: activeModelId,
+                  pcmChunks: [],
+                  time: formatCurrentTime(),
+                },
+              ])
+            } else {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === botMsgId ? { ...m, text: `${m.text}${evt.delta}` } : m,
+                ),
+              )
+            }
+          } else if (evt.type === 'audio' && evt.data && voiceEnabledForTurn) {
+            streamedChunks.push({ data: evt.data, mimeType: evt.mimeType })
+            scheduleAutoPcmChunk(botMsgId, evt.data, evt.mimeType)
+            if (!botCreated) {
+              botCreated = true
+              setIsTyping(false)
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: botMsgId,
+                  role: 'assistant',
+                  text: '',
+                  modelLabel: activeModelId,
+                  pcmChunks: [],
+                  time: formatCurrentTime(),
+                },
+              ])
+            }
+          } else if (evt.type === 'done' && botCreated) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === botMsgId
+                  ? {
+                      ...m,
+                      text:
+                        m.text ||
+                        (lang === 'ta'
+                          ? 'குரல் பதில் தயாராக உள்ளது.'
+                          : 'Voice response played.'),
+                      pcmChunks: streamedChunks,
+                    }
+                  : m,
+              ),
+            )
+          }
+        },
+      )
+      if (!botCreated) {
+        throw new Error(`No response returned by ${activeModelLabel}`)
       }
-      setMessages((prev) => [...prev, botMsg])
+    } catch (err) {
+      const errText =
+        lang === 'ta'
+          ? `${activeModelLabel} இணைக்க முடியவில்லை (${err?.message || 'port 8000'}). backend uvicorn இயக்கத்தில் உள்ளதா எனச் சரிபார்க்கவும்.`
+          : `Unable to reach ${activeModelLabel} (${err?.message || 'port 8000'}). Make sure FastAPI uvicorn is running.`
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          text: errText,
+          time: formatCurrentTime(),
+        },
+      ])
+    } finally {
       setIsTyping(false)
-    }, 450)
+    }
   }
 
   const handleSubmit = (e) => {
@@ -454,13 +1050,8 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
   }
 
   const handleClearChat = () => {
-    if (replyTimerRef.current) {
-      window.clearTimeout(replyTimerRef.current)
-    }
-    if (isListening) {
-      recognitionRef.current?.stop()
-      setIsListening(false)
-    }
+    stopAudioPlayback()
+    stopLiveVoiceSession()
     setIsTyping(false)
     setSelectedFiles([])
     setVoiceNotice('')
@@ -468,34 +1059,124 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
   }
 
   const canSend = (Boolean(inputValue.trim()) || selectedFiles.length > 0) && !isTyping
+  const isVoiceSupported = selectedModel === 'gemini-live-1'
+  const isVoiceRunning = isListening || voiceConnecting
+  const providerModels = provider === 'google' ? GOOGLE_CHAT_MODELS : NEXUS_CHAT_MODELS
+  const activeHeaderTag = isVoiceSupported
+    ? 'Gemini Live 1 • Voice & Text'
+    : `${provider === 'google' ? 'Google' : 'Nexus'} • ${selectedModel}`
+
+  const handleProviderChange = (nextProvider) => {
+    setProvider(nextProvider)
+    const nextModel = nextProvider === 'google' ? 'gemini-live-1' : 'claude-haiku-5-5'
+    setSelectedModel(nextModel)
+    if (nextModel !== 'gemini-live-1') {
+      stopLiveVoiceSession()
+      stopAudioPlayback()
+      setVoiceNotice('')
+    }
+  }
+
+  const handleModelChange = (nextModel) => {
+    setSelectedModel(nextModel)
+    if (nextModel !== 'gemini-live-1') {
+      stopLiveVoiceSession()
+      stopAudioPlayback()
+      setVoiceNotice('')
+    }
+  }
+
+  const floatingLabel = voiceConnecting
+    ? lang === 'ta'
+      ? 'இணைக்கிறது...'
+      : 'Connecting...'
+    : isListening
+      ? voicePhase === 'speaking'
+        ? lang === 'ta'
+          ? 'Gemini பேசுகிறது...'
+          : 'Gemini speaking...'
+        : voicePhase === 'hearing'
+          ? lang === 'ta'
+            ? 'கேட்கிறது...'
+            : 'Hearing you...'
+          : lang === 'ta'
+            ? 'நேரடி குரல்'
+            : 'Voice Live'
+      : t('aiAssistantLabel')
 
   return (
     <>
-      {/* Floating bottom-right pop-up trigger button */}
-      <button
-        type="button"
+      {/* Floating bottom-right pop-up trigger + outside-chat Voice button (only for Gemini Live 1) */}
+      <div
         ref={fabRef}
-        className={`ai-fab ${isOpen ? 'ai-fab--hidden' : ''} ${isDragging ? 'ai-fab--dragging' : ''}`}
+        className={`ai-fab-dock ${isOpen ? 'ai-fab-dock--hidden' : ''} ${isDragging ? 'ai-fab-dock--dragging' : ''}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        onClick={handleFabClick}
-        title="Click to chat • Drag up/down to move"
-        aria-label="Open SmartAgri AI Assistant chat"
-        aria-expanded={isOpen}
       >
-        <span className="ai-fab__avatar">
-          <img src={assistantIcon} alt="" aria-hidden="true" />
-          <span className="ai-fab__online-dot" aria-hidden="true" />
-        </span>
-        <span className="ai-fab__label">{t('aiAssistantLabel')}</span>
-      </button>
+        {(isVoiceSupported || isVoiceRunning) && (
+          <button
+            type="button"
+            className={`ai-fab-mic ${isVoiceRunning ? 'ai-fab-mic--active' : ''}`}
+            onClick={handleToggleVoice}
+            title={
+              isVoiceRunning
+                ? lang === 'ta'
+                  ? 'குரல் உரையாடலை நிறுத்து'
+                  : 'Stop voice conversation'
+                : lang === 'ta'
+                  ? 'எங்கிருந்தும் குரல் மூலம் பேசு'
+                  : 'Talk to Gemini Live 1 anywhere'
+            }
+            aria-label={isVoiceRunning ? 'Stop voice conversation' : 'Start voice conversation'}
+            aria-pressed={isVoiceRunning}
+          >
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {isVoiceRunning ? (
+                <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+              ) : (
+                <>
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                </>
+              )}
+            </svg>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`ai-fab ${isVoiceRunning ? 'ai-fab--live' : ''}`}
+          onClick={handleFabClick}
+          onDragStart={(e) => e.preventDefault()}
+          title="Click to open chat • Drag up/down to move"
+          aria-label="Open SmartAgri AI Assistant chat"
+          aria-expanded={isOpen}
+        >
+          <span className="ai-fab__avatar">
+            <img src={assistantIcon} alt="" aria-hidden="true" draggable={false} />
+            <span className="ai-fab__online-dot" aria-hidden="true" />
+          </span>
+          <span className="ai-fab__label">{floatingLabel}</span>
+        </button>
+      </div>
 
       {/* Subtle backdrop when right chat sidebar is open */}
       <div
         className={`ai-drawer-backdrop ${isOpen ? 'ai-drawer-backdrop--open' : ''}`}
-        onClick={onClose}
+        onClick={handleCloseDrawer}
         aria-hidden="true"
       />
 
@@ -515,7 +1196,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
               <h2 className="ai-chat-sidebar__title">{t('brandName')}</h2>
               <p className="ai-chat-sidebar__status">
                 <span className="ai-chat-sidebar__status-dot" aria-hidden="true" />
-                <span>{t('aiOnlineStatus')}</span>
+                <span>{activeHeaderTag}</span>
               </p>
             </div>
           </div>
@@ -547,7 +1228,7 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
             <button
               type="button"
               className="ai-chat-sidebar__icon-btn"
-              onClick={onClose}
+              onClick={handleCloseDrawer}
               title="Close AI Assistant"
               aria-label="Close AI Assistant"
             >
@@ -566,6 +1247,42 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
                 <path d="m6 6 12 12" />
               </svg>
             </button>
+          </div>
+        </div>
+
+        {/* Provider & Model Picker (Google vs Nexus) */}
+        <div className="ai-chat-model-bar">
+          <div className="ai-provider-tabs" role="tablist" aria-label="AI Provider">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={provider === 'google'}
+              className={`ai-provider-tab ${provider === 'google' ? 'ai-provider-tab--active' : ''}`}
+              onClick={() => handleProviderChange('google')}
+            >
+              Google
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={provider === 'nexus'}
+              className={`ai-provider-tab ${provider === 'nexus' ? 'ai-provider-tab--active' : ''}`}
+              onClick={() => handleProviderChange('nexus')}
+            >
+              Nexus
+            </button>
+          </div>
+
+          <div className="ai-model-select-wrap">
+            <CustomSelect
+              value={selectedModel}
+              onChange={handleModelChange}
+              options={providerModels}
+              getOptionLabel={(m) => MODEL_LABELS[m] || m}
+              icon={<BoltIcon size={14} />}
+              ariaLabel={lang === 'ta' ? 'AI மாதிரி' : 'AI Model'}
+              searchable={false}
+            />
           </div>
         </div>
 
@@ -637,7 +1354,28 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
                     )}
                     {msg.text && <div>{msg.text}</div>}
                   </div>
-                  <span className="ai-msg__time">{msg.time}</span>
+                  <div className="ai-msg__meta-row">
+                    <span className="ai-msg__time">{msg.time}</span>
+                    {!isUser && msg.modelLabel && (
+                      <span className="ai-msg__model-tag">{msg.modelLabel}</span>
+                    )}
+                    {!isUser && Array.isArray(msg.pcmChunks) && msg.pcmChunks.length > 0 && (
+                      <button
+                        type="button"
+                        className={`ai-msg__audio-btn ${playingAudioId === msg.id ? 'ai-msg__audio-btn--playing' : ''}`}
+                        onClick={() => handleToggleAudio(msg)}
+                        title={lang === 'ta' ? 'குரலில் கேட்க' : 'Listen to reply'}
+                      >
+                        {playingAudioId === msg.id
+                          ? lang === 'ta'
+                            ? '■ நிறுத்து'
+                            : '■ Stop'
+                          : lang === 'ta'
+                            ? '🔊 கேள்'
+                            : '🔊 Listen'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             )
@@ -659,16 +1397,32 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Composer footer with file selection & voice input */}
+        {/* Composer footer with file selection & voice-to-voice live chat */}
         <div className="ai-chat-footer">
-          {(isListening || voiceNotice) && (
+          {(isListening || voiceConnecting || voiceNotice) && (
             <div
-              className={`ai-chat-voice-bar ${isListening ? 'ai-chat-voice-bar--active' : 'ai-chat-voice-bar--warn'}`}
+              className={`ai-chat-voice-bar ${isListening || voiceConnecting ? 'ai-chat-voice-bar--active' : 'ai-chat-voice-bar--warn'}`}
               role="status"
             >
               <span className="ai-chat-voice-bar__dot" aria-hidden="true" />
               <span>
-                {isListening ? t('aiListening') : voiceNotice}
+                {voiceConnecting
+                  ? lang === 'ta'
+                    ? 'Gemini Live 1 குரல் இணைக்கப்படுகிறது...'
+                    : 'Connecting to Gemini Live 1 voice...'
+                  : isListening
+                    ? voicePhase === 'speaking'
+                      ? lang === 'ta'
+                        ? 'Gemini Live 1 பேசுகிறது... நிறுத்த மைக்கை அழுத்தவும்'
+                        : 'Gemini Live 1 speaking... Click mic to stop'
+                      : voicePhase === 'hearing'
+                        ? lang === 'ta'
+                          ? 'உங்கள் குரல் கேட்கிறது... நிறுத்த மைக்கை அழுத்தவும்'
+                          : 'Hearing your voice... Pause when done • Click mic to stop'
+                        : lang === 'ta'
+                          ? 'நேரடி குரல் இயக்கத்தில் • பேசுங்கள் (நிறுத்த மைக்கை அழுத்தவும்)'
+                          : 'Voice active • Speak now (Click mic to stop)'
+                    : voiceNotice}
               </span>
             </div>
           )}
@@ -765,10 +1519,23 @@ export default function AiAssistantSidebar({ isOpen, onOpen, onClose }) {
 
             <button
               type="button"
-              className={`ai-chat-composer__tool-btn ${isListening ? 'ai-chat-composer__tool-btn--listening' : ''}`}
+              className={`ai-chat-composer__tool-btn ${isListening || voiceConnecting ? 'ai-chat-composer__tool-btn--listening' : ''}`}
               onClick={handleToggleVoice}
-              title={isListening ? 'Stop voice input' : 'Speak your question'}
-              aria-label={isListening ? 'Stop voice input' : 'Speak your question'}
+              disabled={!isVoiceSupported}
+              title={
+                !isVoiceSupported
+                  ? lang === 'ta'
+                    ? 'குரல் உரையாடல் Google Gemini Live 1-க்கு மட்டுமே'
+                    : 'Voice chat is only supported on Google Gemini Live 1'
+                  : isListening || voiceConnecting
+                    ? lang === 'ta'
+                      ? 'குரல் உரையாடலை நிறுத்து'
+                      : 'Stop voice conversation'
+                    : lang === 'ta'
+                      ? 'நேரடி குரல் உரையாடலைத் தொடங்கு'
+                      : 'Start live voice conversation'
+              }
+              aria-label={isListening ? 'Stop voice conversation' : 'Start live voice conversation'}
               aria-pressed={isListening}
             >
               <svg

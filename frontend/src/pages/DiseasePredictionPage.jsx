@@ -3,6 +3,7 @@ import TopHeader from '../components/TopHeader'
 import { useLanguage } from '../config/useLanguage'
 import {
   BarChartIcon,
+  CameraIcon,
   CheckCircleSolidIcon,
   CheckIcon,
   CloudRainIcon,
@@ -20,337 +21,136 @@ import {
   YieldBarsIcon,
 } from '../components/Icons'
 import diseaseHeaderIcon from '../assets/model-disease-icon.png'
-import diseaseSample1 from '../assets/disease-sample-1.jpg'
-import diseaseSample2 from '../assets/disease-sample-2.jpg'
-import diseaseSample3 from '../assets/disease-sample-3.jpg'
-import diseaseSample4 from '../assets/disease-sample-4.jpg'
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 
-const DISEASE_EXAMPLES = [
-  {
-    id: 'brown-spot',
-    label: 'Rice – Brown Spot',
-    image: diseaseSample1,
-    confidence: '92.4%',
-    crop: 'Rice',
-    diseaseType: 'Fungal',
-    severity: 'Moderate',
-    severityTone: 'moderate',
-    details:
-      'A common fungal disease in rice that produces brown, oval or circular spots on leaves, reduces photosynthesis and can lower grain yield.',
-    treatments: {
-      chemical: 'Spray Mancozeb (0.25%) or Carbendazim (0.1%).',
-      cultural:
-        'Use disease-free seeds, maintain proper plant spacing, and remove infected leaves.',
-      preventive:
-        'Follow crop rotation and use resistant/tolerant varieties (e.g., CO 39, ADT 45).',
-    },
-    symptoms: [
-      'Brown, oval or circular spots on leaves with yellow halo.',
-      'Spots may enlarge and coalesce.',
-      'Early drying and reduced leaf area.',
-    ],
-    conditions: {
-      humidity: 'High humidity ( > 80%).',
-      temperature: 'Temperature: 25 – 30 °C.',
-      weather: 'Frequent rainfall and dense crop canopy.',
-    },
-    impacts: [
-      'Reduces photosynthesis.',
-      'Can cause 10 – 40% yield loss (depending on severity).',
-      'Affects grain quality.',
-    ],
-    preventionTips: [
-      'Use certified, disease-free seeds.',
-      'Maintain proper field drainage.',
-      'Avoid excessive nitrogen fertilization.',
-      'Monitor regularly, especially during humid, rainy periods.',
-    ],
-    ta: {
-      label: 'நெல் – பழுப்பு புள்ளி நோய்',
-      crop: 'நெல்',
-      diseaseType: 'பூஞ்சை',
-      severity: 'மிதமானது',
-      details:
-        'நெல் இலைகளில் பழுப்பு நிற நீள்வட்ட அல்லது வட்டப் புள்ளிகளை உருவாக்கும் பொதுவான பூஞ்சை நோய்; ஒளிச்சேர்க்கையைக் குறைத்து மகசூலைக் குறைக்கும்.',
-      treatments: {
-        chemical: 'மான்கோசெப் (0.25%) அல்லது கார்பென்டாசிம் (0.1%) தெளிக்கவும்.',
-        cultural:
-          'நோயற்ற விதைகளைப் பயன்படுத்தவும்; சரியான பயிர் இடைவெளியைப் பேணி பாதிக்கப்பட்ட இலைகளை அகற்றவும்.',
-        preventive:
-          'பயிர் சுழற்சியைப் பின்பற்றி நோய் எதிர்ப்பு இரகங்களை (CO 39, ADT 45) நடவும்.',
-      },
-      symptoms: [
-        'மஞ்சள் வளையத்துடன் இலைகளில் பழுப்பு வட்டப் புள்ளிகள்.',
-        'புள்ளிகள் பெரிதாகி ஒன்றிணையும்.',
-        'இலைகள் விரைவில் காய்ந்து பரப்பு குறையும்.',
-      ],
-      conditions: {
-        humidity: 'அதிக ஈரப்பதம் ( > 80%).',
-        temperature: 'வெப்பநிலை: 25 – 30 °C.',
-        weather: 'அடிக்கடி மழை மற்றும் அடர்ந்த பயிர் வளர்ச்சி.',
-      },
-      impacts: [
-        'ஒளிச்சேர்க்கையைக் குறைக்கிறது.',
-        'தீவிரத்தைப் பொறுத்து 10 – 40% மகசூல் இழப்பு.',
-        'தானியத் தரத்தைப் பாதிக்கிறது.',
-      ],
-      preventionTips: [
-        'சான்றளிக்கப்பட்ட நோயற்ற விதைகளைப் பயன்படுத்தவும்.',
-        'வயலில் சரியான வடிகால் வசதி அமைக்கவும்.',
-        'அதிகப்படியான தழைச்சத்து உரத்தைத் தவிர்க்கவும்.',
-        'மழை, ஈரப்பதக் காலங்களில் தொடர்ந்து கண்காணிக்கவும்.',
-      ],
-    },
+const EMPTY_STATE = {
+  label: 'Upload a leaf image',
+  confidence: '—',
+  crop: '—',
+  diseaseType: '—',
+  severity: '—',
+  severityTone: null,
+  details:
+    'Upload a leaf photo on the left to run both Crop Disease (45) and PlantVillage (38) models.',
+  treatments: {
+    chemical: '—',
+    cultural: '—',
+    preventive: '—',
   },
-  {
-    id: 'mosaic-virus',
-    label: 'Groundnut – Yellow Mosaic',
-    image: diseaseSample2,
-    confidence: '94.1%',
-    crop: 'Groundnut',
-    diseaseType: 'Viral',
-    severity: 'High',
-    severityTone: 'high',
-    details:
-      'A vector-borne viral infection causing mottled yellow-green chlorotic patches across leaflets, stunting plant vigor and pod formation.',
-    treatments: {
-      chemical: 'Control whitefly/aphid vectors with Imidacloprid (0.03%) or Neem oil.',
-      cultural: 'Rogue out and destroy infected plants early to stop field spread.',
-      preventive: 'Sow virus-tolerant cultivars and plant barrier trap crops like maize.',
-    },
-    symptoms: [
-      'Irregular bright yellow and light-green mosaic mottling.',
-      'Crinkling, distortion, and reduced leaflet size.',
-      'Stunted internodes and fewer pods.',
-    ],
-    conditions: {
-      humidity: 'Moderate humidity (60 – 75%).',
-      temperature: 'Temperature: 28 – 34 °C.',
-      weather: 'Warm dry spells favoring sap-sucking insect vectors.',
-    },
-    impacts: [
-      'Disrupts chlorophyll synthesis.',
-      'Can cause 25 – 60% pod yield reduction on early infection.',
-      'Produces smaller, shriveled kernels.',
-    ],
-    preventionTips: [
-      'Use virus-free certified seed stock.',
-      'Install yellow sticky traps to monitor vector arrival.',
-      'Eliminate alternate weed hosts along bunds.',
-      'Maintain recommended sowing window.',
-    ],
-    ta: {
-      label: 'நிலக்கடலை – மஞ்சள் தேமல்',
-      crop: 'நிலக்கடலை',
-      diseaseType: 'வைரஸ்',
-      severity: 'அதிகம்',
-      details:
-        'பூச்சிகள் மூலம் பரவும் வைரஸ் தொற்று; இலைகளில் மஞ்சள்-பச்சை தேமல் திட்டுகளை உருவாக்கி செடி வளர்ச்சியையும் காய் பிடிப்பையும் பாதிக்கும்.',
-      treatments: {
-        chemical: 'வெள்ளை ஈ/அசுவினியைக் கட்டுப்படுத்த இமிடாக்ளோப்ரிட் (0.03%) அல்லது வேப்பெண்ணெய் தெளிக்கவும்.',
-        cultural: 'நோய் பரவலைத் தடுக்க பாதிக்கப்பட்ட செடிகளை ஆரம்பத்திலேயே அகற்றவும்.',
-        preventive: 'வைரஸ் எதிர்ப்பு இரகங்களையும் வரப்புப் பயிராக மக்காச்சோளத்தையும் பயிரிடவும்.',
-      },
-      symptoms: [
-        'இலைகளில் ஒழுங்கற்ற மஞ்சள்-பச்சை தேமல் திட்டுகள்.',
-        'இலை சுருங்கி சிறியதாக மாறும்.',
-        'செடி குட்டையாகி காய்கள் குறையும்.',
-      ],
-      conditions: {
-        humidity: 'மிதமான ஈரப்பதம் (60 – 75%).',
-        temperature: 'வெப்பநிலை: 28 – 34 °C.',
-        weather: 'சாறு உறிஞ்சும் பூச்சிகளுக்கு சாதகமான வெப்ப வானிலை.',
-      },
-      impacts: [
-        'பச்சைய உற்பத்தியைப் பாதிக்கிறது.',
-        'ஆரம்பத் தொற்றால் 25 – 60% மகசூல் இழப்பு.',
-        'சிறிய, சுருங்கிய விதைகள் உருவாகும்.',
-      ],
-      preventionTips: [
-        'வைரஸ் இல்லாத சான்றளிக்கப்பட்ட விதைகளைப் பயன்படுத்தவும்.',
-        'பூச்சிகளைக் கண்காணிக்க மஞ்சள் ஒட்டும் பொறிகள் வைக்கவும்.',
-        'வரப்புகளில் உள்ள களைகளை அகற்றவும்.',
-        'சரியான பருவத்தில் விதைக்கவும்.',
-      ],
-    },
+  symptoms: ['Upload a leaf image to view detected symptoms.'],
+  conditions: {
+    humidity: '—',
+    temperature: '—',
+    weather: '—',
   },
-  {
-    id: 'powdery-mildew',
-    label: 'Cotton – Powdery Mildew',
-    image: diseaseSample3,
-    confidence: '93.6%',
-    crop: 'Cotton',
-    diseaseType: 'Fungal',
-    severity: 'Moderate',
-    severityTone: 'moderate',
+  impacts: ['—'],
+  preventionTips: ['—'],
+  ta: {
+    label: 'இலைப் படத்தைப் பதிவேற்றவும்',
+    crop: '—',
+    diseaseType: '—',
+    severity: '—',
     details:
-      'Superficial white powdery fungal growth covering upper and lower leaf surfaces, leading to premature yellowing and defoliation.',
+      'பயிர் நோய் (45) மற்றும் PlantVillage (38) மாதிரிகளை இயக்க இடதுபுறத்தில் இலைப் படத்தைப் பதிவேற்றவும்.',
     treatments: {
-      chemical: 'Apply Wettable Sulphur (0.25%) or Hexaconazole (0.1%).',
-      cultural: 'Prune dense lower foliage to improve sunlight and airflow.',
-      preventive: 'Avoid late-season crowding and dispose of post-harvest crop residue.',
+      chemical: '—',
+      cultural: '—',
+      preventive: '—',
     },
-    symptoms: [
-      'White, talcum-like powdery patches on leaf surfaces.',
-      'Gradual curling and chlorosis beneath fungal colonies.',
-      'Premature leaf drop in advanced stages.',
-    ],
+    symptoms: ['அறிகுறிகளைக் காண இலைப் படத்தைப் பதிவேற்றவும்.'],
     conditions: {
-      humidity: 'High morning humidity (70 – 85%).',
-      temperature: 'Temperature: 20 – 27 °C.',
-      weather: 'Dry, cloudy days with cool, dewy nights.',
+      humidity: '—',
+      temperature: '—',
+      weather: '—',
     },
-    impacts: [
-      'Blocks light absorption on upper leaf lamina.',
-      'Can cause 15 – 30% boll weight loss.',
-      'Weakens late-season crop maturity.',
-    ],
-    preventionTips: [
-      'Ensure wider row spacing for canopy ventilation.',
-      'Avoid overhead irrigation late in the evening.',
-      'Balance potassium and nitrogen nutrition.',
-      'Scout lower leaves during cool, humid weeks.',
-    ],
-    ta: {
-      label: 'பருத்தி – சாம்பல் நோய்',
-      crop: 'பருத்தி',
-      diseaseType: 'பூஞ்சை',
-      severity: 'மிதமானது',
-      details:
-        'இலைகளின் மேல் மற்றும் கீழ் பரப்பில் வெள்ளை மாவு போன்ற பூஞ்சை வளர்ந்து இலைகள் மஞ்சளாகி உதிரக் காரணமாகும்.',
-      treatments: {
-        chemical: 'நனையும் கந்தகம் (0.25%) அல்லது ஹெக்சகோனசோல் (0.1%) தெளிக்கவும்.',
-        cultural: 'காற்றோட்டம் மற்றும் சூரிய ஒளி கிடைக்க அடர்ந்த கீழ் இலைகளைக் கவாத்து செய்யவும்.',
-        preventive: 'அதிக நெருக்கத்தைத் தவிர்த்து அறுவடைக்குப் பின் பயிர்க்கழிவுகளை அழிக்கவும்.',
-      },
-      symptoms: [
-        'இலைப் பரப்பில் வெள்ளை மாவு போன்ற திட்டுகள்.',
-        'பூஞ்சையின் கீழ் இலை சுருண்டு மஞ்சளாகும்.',
-        'தீவிர நிலையில் முன்கூட்டியே இலை உதிரும்.',
-      ],
-      conditions: {
-        humidity: 'அதிக காலை ஈரப்பதம் (70 – 85%).',
-        temperature: 'வெப்பநிலை: 20 – 27 °C.',
-        weather: 'மேகமூட்டமான பகலும் குளிர் பனி இரவுகளும்.',
-      },
-      impacts: [
-        'சூரிய ஒளி ஈர்ப்பைத் தடுக்கிறது.',
-        '15 – 30% காய் எடை இழப்பை ஏற்படுத்தும்.',
-        'பயிர் முதிர்ச்சியைப் பலவீனப்படுத்தும்.',
-      ],
-      preventionTips: [
-        'காற்றோட்டத்திற்கு வரிசை இடைவெளியை அதிகரிக்கவும்.',
-        'மாலையில் தெளிப்பு நீர் பாய்ச்சுவதைத் தவிர்க்கவும்.',
-        'பொட்டாஷ் மற்றும் தழைச்சத்தைச் சமநிலையில் இடவும்.',
-        'குளிர்ந்த ஈர வாரங்களில் கீழ் இலைகளைச் சோதிக்கவும்.',
-      ],
-    },
+    impacts: ['—'],
+    preventionTips: ['—'],
   },
-  {
-    id: 'leaf-rust',
-    label: 'Maize – Common Leaf Rust',
-    image: diseaseSample4,
-    confidence: '95.3%',
-    crop: 'Maize',
-    diseaseType: 'Fungal',
-    severity: 'High',
-    severityTone: 'high',
-    details:
-      'Fungal rust disease forming golden-orange to cinnamon-brown pustules on both leaf surfaces that rupture and release windborne spores.',
-    treatments: {
-      chemical: 'Spray Propiconazole (0.1%) or Azoxystrobin + Tebuconazole.',
-      cultural: 'Destroy volunteer maize plants and rotate with non-cereal legumes.',
-      preventive: 'Plant rust-resistant hybrids suited for your agro-climatic zone.',
-    },
-    symptoms: [
-      'Circular to elongated golden-brown powdery pustules.',
-      'Yellow chlorotic halos surrounding pustule clusters.',
-      'Leaf blighting and premature senescence.',
-    ],
-    conditions: {
-      humidity: 'High humidity / leaf wetness ( > 85%).',
-      temperature: 'Temperature: 18 – 25 °C.',
-      weather: 'Cool, breezy conditions with frequent morning dew.',
-    },
-    impacts: [
-      'Accelerates moisture loss through ruptured epidermis.',
-      'Can cause 20 – 45% grain yield loss in susceptible hybrids.',
-      'Increases stalk lodging risk.',
-    ],
-    preventionTips: [
-      'Select certified rust-resistant maize hybrids.',
-      'Sow early to escape peak spore dispersal.',
-      'Incorporate crop stubble after harvest.',
-      'Apply foliar fungicide at first pustule appearance.',
-    ],
-    ta: {
-      label: 'மக்காச்சோளம் – இலை துரு நோய்',
-      crop: 'மக்காச்சோளம்',
-      diseaseType: 'பூஞ்சை',
-      severity: 'அதிகம்',
-      details:
-        'இலைகளின் இருபுறமும் பொன்-பழுப்பு நிற துரு கொப்புளங்களை உருவாக்கி காற்று மூலம் வேகமாகப் பரவும் பூஞ்சை நோய்.',
-      treatments: {
-        chemical: 'புரோபிகோனசோல் (0.1%) அல்லது அசோக்ஸிஸ்ட்ரோபின் தெளிக்கவும்.',
-        cultural: 'தானாக முளைத்த சோளச் செடிகளை அகற்றி பயறு வகைகளுடன் பயிர் சுழற்சி செய்யவும்.',
-        preventive: 'பகுதிக்கு ஏற்ற துரு நோய் எதிர்ப்பு வீரிய ஒட்டு இரகங்களை நடவும்.',
-      },
-      symptoms: [
-        'வட்ட அல்லது நீண்ட பொன்-பழுப்பு துரு கொப்புளங்கள்.',
-        'கொப்புளங்களைச் சுற்றி மஞ்சள் வளையங்கள்.',
-        'இலைகள் கருகி விரைவில் காய்தல்.',
-      ],
-      conditions: {
-        humidity: 'அதிக ஈரப்பதம் / இலை நனைவு ( > 85%).',
-        temperature: 'வெப்பநிலை: 18 – 25 °C.',
-        weather: 'காலைப் பனியுடன் கூடிய குளிர்ந்த காற்று.',
-      },
-      impacts: [
-        'இலை ஈரப்பத இழப்பை அதிகரிக்கிறது.',
-        '20 – 45% தானிய மகசூல் இழப்பு ஏற்படலாம்.',
-        'தண்டு சாயும் அபாயத்தை அதிகரிக்கும்.',
-      ],
-      preventionTips: [
-        'சான்றளிக்கப்பட்ட துரு எதிர்ப்பு இரகங்களைத் தேர்ந்தெடுக்கவும்.',
-        'நோய் தாக்கத்திற்கு முன் முன்கூட்டியே விதைக்கவும்.',
-        'அறுவடைக்குப் பின் தட்டைகளை மண்ணில் உழவும்.',
-        'முதல் அறிகுறி தெரிந்தவுடன் பூஞ்சாணக் கொல்லி தெளிக்கவும்.',
-      ],
-    },
-  },
-]
+}
+
+async function requestDiseasePrediction(file, modelMode = 'auto') {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('model', modelMode)
+
+  const endpoints = [
+    '/api/predict-disease',
+    'http://127.0.0.1:8000/api/predict-disease',
+  ]
+
+  let lastError = null
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        body: formData,
+      })
+      const contentType = res.headers.get('content-type') || ''
+      if (res.ok && contentType.includes('application/json')) {
+        return await res.json()
+      }
+      lastError = new Error(`Disease API responded with ${res.status}`)
+    } catch (err) {
+      lastError = err
+    }
+  }
+  throw lastError || new Error('Unable to reach FastAPI backend (port 8000)')
+}
 
 export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, onBack }) {
   const { lang, t } = useLanguage()
   const fileInputRef = useRef(null)
-  const [selectedExampleId, setSelectedExampleId] = useState('brown-spot')
+  const cameraInputRef = useRef(null)
+  const videoRef = useRef(null)
+  const streamRef = useRef(null)
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState(null)
   const [uploadedFileName, setUploadedFileName] = useState('')
+  const [uploadedCandidates, setUploadedCandidates] = useState([])
+  const [activeModelKey, setActiveModelKey] = useState(null)
+  const [isPredicting, setIsPredicting] = useState(false)
+  const [isCameraOpen, setIsCameraOpen] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
+  const stopCameraStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+    }
+  }
+
   useEffect(() => {
     return () => {
+      stopCameraStream()
       if (uploadedPreviewUrl) {
         URL.revokeObjectURL(uploadedPreviewUrl)
       }
     }
   }, [uploadedPreviewUrl])
 
+  useEffect(() => {
+    if (isCameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current
+    }
+  }, [isCameraOpen])
+
+  const activeCandidate =
+    uploadedCandidates.find((c) => c.model_key === activeModelKey) ||
+    uploadedCandidates[0] ||
+    null
   const activeBase =
-    DISEASE_EXAMPLES.find((item) => item.id === selectedExampleId) || DISEASE_EXAMPLES[0]
+    uploadedPreviewUrl && activeCandidate?.advice
+      ? { ...activeCandidate.advice, confidence: activeCandidate.confidence }
+      : EMPTY_STATE
   const activeDisease =
     lang === 'ta' && activeBase.ta
       ? { ...activeBase, ...activeBase.ta }
       : activeBase
 
-  const previewSrc = uploadedPreviewUrl || activeDisease.image
-
-  const processSelectedFile = (file) => {
+  const processSelectedFile = async (file) => {
     if (!file) return
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png']
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
     if (!validTypes.includes(file.type)) {
       setUploadError(
         lang === 'ta'
@@ -374,6 +174,24 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
       return nextUrl
     })
     setUploadedFileName(file.name)
+    setIsPredicting(true)
+
+    try {
+      const data = await requestDiseasePrediction(file, 'auto')
+      const cands = Array.isArray(data?.candidates) ? data.candidates : []
+      if (cands.length > 0) {
+        setUploadedCandidates(cands)
+        setActiveModelKey(data?.selected?.model_key || cands[0].model_key)
+      }
+    } catch {
+      setUploadError(
+        lang === 'ta'
+          ? 'FastAPI சர்வரை (port 8000) இணைக்க முடியவில்லை. நோய் கணிப்பு மாதிரிக்கு uvicorn இயக்கவும்.'
+          : 'Unable to reach FastAPI backend (port 8000). Start uvicorn to run live disease predictions.',
+      )
+    } finally {
+      setIsPredicting(false)
+    }
   }
 
   const handleFileInputChange = (e) => {
@@ -382,14 +200,61 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
     e.target.value = ''
   }
 
-  const handleSelectExample = (exampleId) => {
+  const handleOpenCamera = async (e) => {
+    e.stopPropagation()
     setUploadError('')
-    setUploadedFileName('')
-    setUploadedPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev)
-      return null
-    })
-    setSelectedExampleId(exampleId)
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false,
+        })
+        streamRef.current = stream
+        setIsCameraOpen(true)
+        return
+      } catch (err) {
+        if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+          setUploadError(
+            lang === 'ta'
+              ? 'கேமரா அனுமதி மறுக்கப்பட்டது. உலாவியில் கேமராவை அனுமதிக்கவும்.'
+              : 'Camera permission was denied. Please allow camera access in your browser.',
+          )
+          return
+        }
+      }
+    }
+    cameraInputRef.current?.click()
+  }
+
+  const handleCancelCamera = (e) => {
+    e.stopPropagation()
+    stopCameraStream()
+    setIsCameraOpen(false)
+  }
+
+  const handleCapturePhoto = (e) => {
+    e.stopPropagation()
+    const video = videoRef.current
+    if (!video || video.readyState < 2) return
+    const width = video.videoWidth || 640
+    const height = video.videoHeight || 480
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(video, 0, 0, width, height)
+    stopCameraStream()
+    setIsCameraOpen(false)
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return
+        const captured = new File([blob], 'camera-leaf.jpg', { type: 'image/jpeg' })
+        processSelectedFile(captured)
+      },
+      'image/jpeg',
+      0.92,
+    )
   }
 
   const handleDrop = (e) => {
@@ -413,7 +278,7 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
 
       {/* Middle 2-column region: Upload card on left, Prediction + Treatment stacked on right */}
       <section className="pest-main-layout" aria-label={t('diseasePageTitle')}>
-        {/* Left card: Upload Leaf Image & Example Images */}
+        {/* Left card: Upload from Gallery or Capture with Camera */}
         <article className="dash-card pest-upload-card">
           <input
             ref={fileInputRef}
@@ -424,85 +289,111 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
             tabIndex={-1}
             aria-hidden="true"
           />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="pest-file-input"
+            onChange={handleFileInputChange}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
 
-          <div
-            role="button"
-            tabIndex={0}
-            className={`pest-dropzone ${isDragging ? 'pest-dropzone--dragging' : ''}`}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                fileInputRef.current?.click()
-              }
-            }}
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDragging(true)
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            aria-label={t('uploadLeafTitle')}
-          >
-            <span className="pest-dropzone__icon">
-              <CloudUploadIcon size={52} />
-            </span>
-            <h2 className="pest-dropzone__title">{t('uploadLeafTitle')}</h2>
-            <p className="pest-dropzone__hint">{t('uploadDropHint')}</p>
-            <p className="pest-dropzone__subhint">{t('uploadFormatHint')}</p>
-
-            <button
-              type="button"
-              className="pest-choose-btn"
-              onClick={(e) => {
-                e.stopPropagation()
-                fileInputRef.current?.click()
+          {isCameraOpen ? (
+            <div className="pest-camera-box">
+              <video
+                ref={videoRef}
+                className="pest-camera-video"
+                autoPlay
+                playsInline
+                muted
+              />
+              <div className="pest-camera-actions">
+                <button
+                  type="button"
+                  className="pest-choose-btn"
+                  onClick={handleCapturePhoto}
+                >
+                  <CameraIcon size={17} />
+                  <span>{lang === 'ta' ? 'படம் பிடி' : 'Capture Photo'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="pest-camera-cancel-btn"
+                  onClick={handleCancelCamera}
+                >
+                  {lang === 'ta' ? 'ரத்து' : 'Cancel'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div
+              role="button"
+              tabIndex={0}
+              className={`pest-dropzone ${isDragging ? 'pest-dropzone--dragging' : ''}`}
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  fileInputRef.current?.click()
+                }
               }}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setIsDragging(true)
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              aria-label={t('uploadLeafTitle')}
             >
-              <ImageFrameIcon size={17} />
-              <span>{t('chooseImage')}</span>
-            </button>
+              <span className="pest-dropzone__icon">
+                <CloudUploadIcon size={52} />
+              </span>
+              <h2 className="pest-dropzone__title">{t('uploadLeafTitle')}</h2>
+              <p className="pest-dropzone__hint">{t('uploadDropHint')}</p>
+              <p className="pest-dropzone__subhint">{t('uploadFormatHint')}</p>
 
-            {uploadedFileName && (
-              <p className="pest-dropzone__filename" title={uploadedFileName}>
-                {lang === 'ta' ? `தேர்ந்தெடுத்தது: ${uploadedFileName}` : `Selected: ${uploadedFileName}`}
-              </p>
-            )}
-          </div>
+              <div className="pest-upload-actions">
+                <button
+                  type="button"
+                  className="pest-choose-btn"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    fileInputRef.current?.click()
+                  }}
+                >
+                  <ImageFrameIcon size={17} />
+                  <span>
+                    {lang === 'ta' ? 'கேலரியில் இருந்து தேர்வு' : 'Upload from Gallery'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="pest-choose-btn pest-choose-btn--secondary"
+                  onClick={handleOpenCamera}
+                >
+                  <CameraIcon size={17} />
+                  <span>
+                    {lang === 'ta' ? 'கேமராவில் எடு' : 'Capture with Camera'}
+                  </span>
+                </button>
+              </div>
+
+              {uploadedFileName && (
+                <p className="pest-dropzone__filename" title={uploadedFileName}>
+                  {lang === 'ta' ? `தேர்ந்தெடுத்தது: ${uploadedFileName}` : `Selected: ${uploadedFileName}`}
+                </p>
+              )}
+            </div>
+          )}
 
           {uploadError && (
             <p className="pest-upload-error" role="alert">
               {uploadError}
             </p>
           )}
-
-          <div className="pest-examples">
-            <div className="pest-examples__header">
-              <span className="pest-examples__icon">
-                <ImageFrameIcon size={18} />
-              </span>
-              <h3 className="pest-examples__title">{t('exampleImages')}</h3>
-            </div>
-            <div className="pest-examples__list">
-              {DISEASE_EXAMPLES.map((item) => {
-                const isActive = !uploadedPreviewUrl && selectedExampleId === item.id
-                const itemLabel = lang === 'ta' && item.ta ? item.ta.label : item.label
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`pest-example-thumb ${isActive ? 'pest-example-thumb--active' : ''}`}
-                    onClick={() => handleSelectExample(item.id)}
-                    aria-label={itemLabel}
-                    aria-pressed={isActive}
-                    title={itemLabel}
-                  >
-                    <img src={item.image} alt={itemLabel} />
-                  </button>
-                )
-              })}
-            </div>
-          </div>
         </article>
 
         {/* Right stack: Prediction Result card + Treatment / Control Measures card */}
@@ -511,11 +402,18 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
           <article className="dash-card pest-prediction-card">
             <div className="pest-prediction__layout">
               <div className="pest-result__image-wrap">
-                <img
-                  src={previewSrc}
-                  alt={uploadedFileName || activeDisease.label}
-                  className="pest-result__image"
-                />
+                {uploadedPreviewUrl ? (
+                  <img
+                    src={uploadedPreviewUrl}
+                    alt={uploadedFileName || activeDisease.label}
+                    className="pest-result__image"
+                  />
+                ) : (
+                  <div className="pest-result__placeholder">
+                    <ImageFrameIcon size={34} />
+                    <span>{lang === 'ta' ? 'படம் இல்லை' : 'No leaf image'}</span>
+                  </div>
+                )}
               </div>
 
               <div className="pest-prediction__right">
@@ -526,7 +424,13 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                       <span>{t('predictionResult')}</span>
                     </span>
 
-                    <h2 className="pest-result__name">{activeDisease.label}</h2>
+                    <h2 className="pest-result__name">
+                      {isPredicting
+                        ? lang === 'ta'
+                          ? 'படம் பகுப்பாய்வு செய்யப்படுகிறது...'
+                          : 'Analyzing leaf image...'
+                        : activeDisease.label}
+                    </h2>
 
                     <div className="pest-result__confidence">
                       <ShieldCheckIcon size={16} />
@@ -557,11 +461,15 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                         <span>{t('severityLabel')}</span>
                       </dt>
                       <dd>
-                        <span
-                          className={`severity-pill severity-pill--${activeDisease.severityTone}`}
-                        >
-                          {activeDisease.severity}
-                        </span>
+                        {activeDisease.severityTone ? (
+                          <span
+                            className={`severity-pill severity-pill--${activeDisease.severityTone}`}
+                          >
+                            {activeDisease.severity}
+                          </span>
+                        ) : (
+                          <span>{activeDisease.severity}</span>
+                        )}
                       </dd>
                     </div>
                   </dl>
@@ -576,6 +484,45 @@ export default function DiseasePredictionPage({ isSidebarOpen, onToggleSidebar, 
                   </div>
                   <p className="pest-details-box__desc">{activeDisease.details}</p>
                 </div>
+
+                {uploadedPreviewUrl && uploadedCandidates.length > 0 && (
+                  <div
+                    className="disease-models-grid"
+                    role="group"
+                    aria-label={lang === 'ta' ? 'இரு மாதிரிகளின் முடிவுகள்' : 'Both Model Predictions'}
+                  >
+                    {uploadedCandidates.map((cand) => {
+                      const isActive = cand.model_key === (activeCandidate?.model_key || activeModelKey)
+                      const shortName =
+                        cand.model_key === 'plantvillage'
+                          ? lang === 'ta'
+                            ? 'PlantVillage (38)'
+                            : 'PlantVillage (38)'
+                          : lang === 'ta'
+                            ? 'பயிர் நோய் (45)'
+                            : 'Crop Disease (45)'
+                      const predText =
+                        lang === 'ta' && cand.advice?.ta?.label
+                          ? cand.advice.ta.label
+                          : cand.advice?.label || cand.top_prediction?.raw_label
+                      return (
+                        <button
+                          key={cand.model_key}
+                          type="button"
+                          className={`disease-model-chip ${isActive ? 'disease-model-chip--active' : ''}`}
+                          onClick={() => setActiveModelKey(cand.model_key)}
+                          title={predText}
+                        >
+                          <div className="disease-model-chip__head">
+                            <span className="disease-model-chip__name">{shortName}</span>
+                            <span className="disease-model-chip__conf">{cand.confidence}</span>
+                          </div>
+                          <span className="disease-model-chip__pred">{predText}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </article>

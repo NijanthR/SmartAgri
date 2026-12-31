@@ -170,6 +170,7 @@ function App() {
           isOpen={isAssistantOpen}
           onOpen={() => setIsAssistantOpen(true)}
           onClose={() => setIsAssistantOpen(false)}
+          district={district}
         />
       </div>
     </LanguageProvider>
